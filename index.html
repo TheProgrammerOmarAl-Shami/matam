@@ -20,7 +20,6 @@ body{font-family:system-ui; background: linear-gradient(rgba(0,0,0,.55), rgba(0,
 @keyframes steamUp{0%{transform:translateY(20px) scale(.8); opacity:0} 50%{opacity:.9} 100%{transform:translateY(-90px) scale(1.7); opacity:0}}
 .steam{position:absolute; width:10px; height:40px; background:rgba(255,255,255,.7); border-radius:50%; filter:blur(6px); animation:steamUp 2.5s ease-in-out infinite; pointer-events:none}
 .btn-main{background:var(--main) !important}
-/* القائمة الجانبية من اليسار */
 #sideMenu{position:fixed; top:0; left:-280px; width:270px; height:100%; background:white; z-index:50; transition:.3s; box-shadow:5px 0 20px rgba(0,0,0,.3); padding:20px;}
 #sideMenu.open{left:0;}
 #overlay{position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:40; display:none;}
@@ -32,23 +31,18 @@ body{font-family:system-ui; background: linear-gradient(rgba(0,0,0,.55), rgba(0,
 #mapModal.show{display:flex;}
 </style>
 </head>
-<body class="min-h-screen pb-28">
+<body class="min-h-screen pb-32">
 <img class="bg-chicken-img" src="https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=600" alt="فروج كامل مشوي">
 <div class="steam-big"></div><div class="steam-big s2"></div><div class="steam-big s3"></div>
-
-<!-- الخلفية الشفافة + القائمة -->
 <div id="overlay" onclick="toggleMenu()"></div>
 <div id="sideMenu">
   <div class="flex justify-between items-center mb-4"><b class="text-lg">القائمة ☰</b><button onclick="toggleMenu()" class="bg-gray-100 w-8 h-8 rounded-full font-bold">✕</button></div>
   <button id="btnTab1" onclick="showTab('tab1'); toggleMenu()" class="side-btn active">🏠 لوحة التحكم</button>
   <button id="btnTab2" onclick="showTab('tab2'); toggleMenu()" class="side-btn">⚙️ إعدادات عامة</button>
   <button id="btnTab3" onclick="showTab('tab3'); toggleMenu()" class="side-btn">🍽️ إعدادات المطعم</button>
-  <div class="mt-4 p-3 bg-orange-50 rounded-xl text-center text-sm"><b>طوّره المبرمج عمر درويش</b></div>
+  <div class="mt-4 p-3 bg-orange-50 rounded-xl text-center"><b class="text-sm">جميع الحقوق محفوظة</b><br><span class="text-xs">Programmer Omar - المهندس عمر</span><br><a href="https://wa.me/963959219308?text=مرحبا%20عمر،%20بدي%20موقع%20متل%20موقع%20المطعم" target="_blank" class="text-green-700 font-bold text-xs underline">تواصل مع عمر على واتساب 📲</a></div>
 </div>
-
-<!-- نافذة الخريطة -->
 <div id="mapModal"><div class="bg-white w-full max-w-lg rounded-[22px] p-4"><h3 class="font-black mb-2">📍 اختر موقع مطعمك</h3><p class="text-sm text-gray-500 mb-2">اكبس على الخريطة وين مطعمك، بعدين كبوس تأكيد</p><div id="mapPicker"></div><p id="pickedLoc" class="text-xs text-gray-500 mt-2">لم يتم اختيار موقع بعد</p><div class="flex gap-2 mt-3"><button onclick="confirmLocation()" class="flex-1 bg-green-600 text-white p-3 rounded-xl font-bold">✅ تأكيد الموقع</button><button onclick="closeMap()" class="flex-1 bg-gray-100 p-3 rounded-xl font-bold">إلغاء</button></div></div></div>
-
 <header class="bg-white/95 backdrop-blur shadow sticky top-0 z-20 relative">
   <div class="max-w-5xl mx-auto p-3 flex justify-between items-center">
     <div class="flex items-center gap-2">
@@ -59,14 +53,12 @@ body{font-family:system-ui; background: linear-gradient(rgba(0,0,0,.55), rgba(0,
     <div class="flex items-center gap-2">
       <a id="callBtn" href="#" class="hide bg-green-600 text-white px-3 py-1.5 rounded-full font-bold text-sm">📞 اتصل بنا</a>
       <a id="locationBtn" href="#" target="_blank" class="hide bg-blue-600 text-white px-3 py-1.5 rounded-full font-bold text-sm">📍 موقعنا</a>
-      <!-- زر 3 شخطات - قبل تسجيل الخروج - على طرف اليسار -->
       <button onclick="toggleMenu()" id="menuBtn" class="hide bg-black text-white w-9 h-9 rounded-full font-black text-lg leading-none">☰</button>
       <span id="userEmail" class="text-xs text-gray-500 hidden md:block"></span>
       <button onclick="logout()" id="logoutBtn" class="hide bg-gray-100 px-3 py-1.5 rounded-full font-bold text-sm">تسجيل الخروج</button>
     </div>
   </div>
 </header>
-
 <div class="max-w-5xl mx-auto relative z-10">
 <div id="heroBox" class="hero mx-3 mt-3 rounded-[22px] p-6 text-white text-center md:text-right md:p-10"><h2 id="heroTitle" class="text-3xl md:text-4xl font-black leading-tight">هل تشعر بالجوع؟<br>اطلب الآن وسيصلك الطعام ساخناً</h2><p class="mt-2 text-white/80 text-sm md:text-base">برغر - شاورما - فروج - بيتزا - وكل ما تحبه</p><div class="flex gap-2 justify-center md:justify-start mt-4"><span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">🔥 طعام طازج</span><span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">💰 أسعار مناسبة</span><span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">⭐ جودة مضمونة</span></div></div>
 <div class="p-3 md:p-4">
@@ -79,8 +71,12 @@ body{font-family:system-ui; background: linear-gradient(rgba(0,0,0,.55), rgba(0,
 </div>
 <div id="customerScreen" class="hide"><div class="flex gap-2 mb-4 sticky top-[68px] z-10 py-2"><input id="search" oninput="renderCustomer()" placeholder="🔍 ابحث عن برغر، شاورما، فروج..." class="flex-1 border p-3 rounded-2xl bg-white shadow-sm"><select id="filterAvail" onchange="renderCustomer()" class="border p-3 rounded-2xl bg-white shadow-sm"><option value="all">الكل</option><option value="true">المتوفر فقط</option></select></div><div class="flex gap-2 mb-4 overflow-auto pb-1"><button onclick="quickFilter('')" class="whitespace-nowrap bg-black text-white px-4 py-1.5 rounded-full text-sm">الكل 🍽️</button><button onclick="quickFilter('برغر')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍔 برغر</button><button onclick="quickFilter('شاورما')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🌯 شاورما</button><button onclick="quickFilter('فروج')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍗 فروج</button><button onclick="quickFilter('بيتزا')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍕 بيتزا</button><button onclick="quickFilter('عصير')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🥤 عصير</button></div><h3 class="font-black text-lg mb-3 px-1 text-white drop-shadow">قائمة اليوم 🔥</h3><div id="customerProducts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>
 </div></div>
-<footer class="fixed bottom-0 left-0 right-0 bg-black/85 backdrop-blur text-white text-center py-3 z-20"><p class="text-sm font-bold">طوّره المبرمج عمر درويش</p></footer>
-<div id="cartBar" class="hide fixed bottom-16 left-3 right-3 md:left-auto md:right-6 md:w-[380px] z-30"><button onclick="toggleCart()" class="w-full bg-black text-white p-4 rounded-2xl shadow-2xl flex justify-between items-center"><span class="font-bold">🛒 عرض السلة (<span id="cartCount">0</span>)</span><span class="font-black text-orange-400"><span id="cartTotalTop">0</span> ل.س</span></button><div id="cartDetails" class="hide bg-white rounded-2xl shadow-2xl p-4 mt-2 border"><div id="cartItems" class="max-h-48 overflow-auto text-sm"></div><div class="flex justify-between font-bold mt-3 pt-3 border-t"><span>المجموع:</span><span id="cartTotal">0</span></div><button onclick="orderWhatsApp()" class="w-full mt-3 bg-green-600 text-white p-3.5 rounded-xl font-bold">اطلب الآن عبر واتساب 📲</button><button onclick="toggleCart()" class="w-full mt-2 text-gray-500 text-sm">إخفاء السلة</button></div></div>
+<footer class="fixed bottom-0 left-0 right-0 bg-black/90 backdrop-blur text-white text-center py-3 z-20 px-3">
+  <p class="text-[13px] font-bold">جميع الحقوق محفوظة © 2026 للمبرمج عمر</p>
+  <p class="text-[11px] text-white/70">Programmer Omar - المهندس عمر</p>
+  <a href="https://wa.me/963959219308?text=مرحبا%20عمر،%20بدي%20موقع%20متل%20موقع%20المطعم" target="_blank" class="inline-block mt-1.5 bg-green-600 text-white px-4 py-1.5 rounded-full text-xs font-bold">تواصل مع عمر على واتساب 📲</a>
+</footer>
+<div id="cartBar" class="hide fixed bottom-24 left-3 right-3 md:left-auto md:right-6 md:w-[380px] z-30"><button onclick="toggleCart()" class="w-full bg-black text-white p-4 rounded-2xl shadow-2xl flex justify-between items-center"><span class="font-bold">🛒 عرض السلة (<span id="cartCount">0</span>)</span><span class="font-black text-orange-400"><span id="cartTotalTop">0</span> ل.س</span></button><div id="cartDetails" class="hide bg-white rounded-2xl shadow-2xl p-4 mt-2 border"><div id="cartItems" class="max-h-48 overflow-auto text-sm"></div><div class="flex justify-between font-bold mt-3 pt-3 border-t"><span>المجموع:</span><span id="cartTotal">0</span></div><button onclick="orderWhatsApp()" class="w-full mt-3 bg-green-600 text-white p-3.5 rounded-xl font-bold">اطلب الآن عبر واتساب 📲</button><button onclick="toggleCart()" class="w-full mt-2 text-gray-500 text-sm">إخفاء السلة</button></div></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
