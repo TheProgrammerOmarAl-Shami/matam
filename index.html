@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مطعمي - اطلب الآن</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{font-family:system-ui; background:#FFF7ED}
+.hide{display:none}
+.hero{background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200'); background-size:cover; background-position:center;}
+.food-card{transition:.2s} .food-card:hover{transform:translateY(-3px); box-shadow:0 10px 25px rgba(0,0,0,.15)}
+</style>
+</head>
+<body class="min-h-screen pb-28">
+
+<!-- هيدر -->
+<header class="bg-white shadow sticky top-0 z-20">
+  <div class="max-w-5xl mx-auto p-3 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <div class="w-10 h-10 bg-orange-600 rounded-full flex items-center justify-center text-xl">🍔</div>
+      <div><b class="text-lg">مطعمي</b><p class="text-[11px] text-gray-500 -mt-1">أطيب أكل - توصيل سريع</p></div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="userEmail" class="text-xs text-gray-500 hidden md:block"></span>
+      <button onclick="logout()" id="logoutBtn" class="hide bg-gray-100 px-3 py-1.5 rounded-full font-bold text-sm">خروج</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-5xl mx-auto">
+
+<!-- صورة الغلاف -->
+<div id="heroBox" class="hero mx-3 mt-3 rounded-[22px] p-6 text-white text-center md:text-right md:p-10">
+  <h2 class="text-3xl md:text-4xl font-black leading-tight">جوعان؟ 😋<br>اطلب هلأ وبيوصلك سخن</h2>
+  <p class="mt-2 text-white/80 text-sm md:text-base">برغر - شاورما - فروج - بيتزا - وكل شي بتحبو</p>
+  <div class="flex gap-2 justify-center md:justify-start mt-4">
+    <span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">⚡ توصيل سريع</span>
+    <span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">🔥 أكل طازة</span>
+    <span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">💰 أسعار مناسبة</span>
+  </div>
+</div>
+
+<div class="p-3 md:p-4">
+
+<!-- دخول -->
+<div id="loginScreen">
+  <div class="bg-white p-6 rounded-[22px] shadow text-center max-w-md mx-auto">
+    <div class="text-5xl mb-2">🍽️</div>
+    <h2 class="text-2xl font-black mb-1">أهلا فيك بمطعمي</h2>
+    <p class="text-sm text-gray-500 mb-4">سجل دخول، والتطبيق بيعرف لحالو اذا انت صاحب محل أو زبون</p>
+    <input id="email" type="email" placeholder="الإيميل" class="w-full border p-3 rounded-2xl mb-2 bg-gray-50">
+    <input id="password" type="password" placeholder="كلمة السر" class="w-full border p-3 rounded-2xl mb-3 bg-gray-50">
+    <button onclick="doLogin()" class="w-full bg-orange-600 text-white p-3.5 rounded-2xl font-bold shadow-lg shadow-orange-200">دخول</button>
+    <button onclick="doRegister()" class="w-full mt-2 bg-white border-2 border-orange-100 p-3 rounded-2xl font-bold">إنشاء حساب جديد</button>
+    <button onclick="guestLogin()" class="w-full mt-2 text-gray-500 text-sm underline">دخول كضيف بدون حساب</button>
+    <p id="authMsg" class="text-red-500 text-sm mt-2"></p>
+  </div>
+</div>
+
+<!-- صاحب المحل -->
+<div id="ownerScreen" class="hide">
+  <div class="bg-white p-5 rounded-[22px] shadow mb-4">
+    <h2 class="font-black text-lg mb-1">لوحة صاحب المحل 👨‍🍳</h2>
+    <p class="text-sm text-gray-500 mb-3">رابط مطعمك للزبائن - ابعتو على الواتساب والفيس:</p>
+    <div class="flex gap-2">
+      <input id="shopLink" readonly class="flex-1 border p-2.5 rounded-xl text-xs bg-gray-50">
+      <button onclick="copyLink()" class="bg-green-600 text-white px-4 rounded-xl font-bold text-sm">نسخ الرابط</button>
+    </div>
+    <div class="flex gap-2 mt-3">
+      <input id="whatsappNum" placeholder="رقم الواتساب مثال: 9639xxxxxxxx" class="flex-1 border p-2.5 rounded-xl">
+      <button onclick="saveWhatsapp()" class="bg-black text-white px-4 rounded-xl text-sm">حفظ</button>
+    </div>
+  </div>
+  <div class="bg-white p-5 rounded-[22px] shadow mb-4">
+    <h3 class="font-bold mb-3">➕ إضافة صنف جديد</h3>
+    <input id="pName" placeholder="اسم الصنف - مثال: برغر لحم 🍔" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
+    <input id="pPrice" type="number" placeholder="السعر" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
+    <input id="pImage" placeholder="رابط صورة الصنف" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
+    <input id="pDesc" placeholder="وصف بسيط (اختياري) - مثال: مع جبنة وصوص خاص" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
+    <select id="pAvailable" class="w-full border p-3 rounded-xl mb-3 bg-gray-50">
+      <option value="true">متوفر ✅</option>
+      <option value="false">غير متوفر ❌</option>
+    </select>
+    <button onclick="saveProduct()" class="w-full bg-orange-600 text-white p-3.5 rounded-xl font-bold">حفظ الصنف</button>
+    <input type="hidden" id="editId">
+  </div>
+  <h3 class="font-bold mb-2 px-1">أصنافك:</h3>
+  <div id="ownerProducts" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+</div>
+
+<!-- الزبون -->
+<div id="customerScreen" class="hide">
+  <div class="flex gap-2 mb-4 sticky top-[68px] z-10 bg-[#FFF7ED] py-2">
+    <input id="search" oninput="renderCustomer()" placeholder="🔍 دور على برغر، شاورما، فروج..." class="flex-1 border p-3 rounded-2xl bg-white shadow-sm">
+    <select id="filterAvail" onchange="renderCustomer()" class="border p-3 rounded-2xl bg-white shadow-sm"><option value="all">الكل</option><option value="true">المتوفر فقط</option></select>
+  </div>
+  <div class="flex gap-2 mb-4 overflow-auto pb-1">
+    <button onclick="quickFilter('')" class="whitespace-nowrap bg-black text-white px-4 py-1.5 rounded-full text-sm">الكل 🍽️</button>
+    <button onclick="quickFilter('برغر')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍔 برغر</button>
+    <button onclick="quickFilter('شاورما')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🌯 شاورما</button>
+    <button onclick="quickFilter('فروج')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍗 فروج</button>
+    <button onclick="quickFilter('بيتزا')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍕 بيتزا</button>
+    <button onclick="quickFilter('عصير')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🥤 عصير</button>
+  </div>
+  <h3 class="font-black text-lg mb-3 px-1">قائمة اليوم 🔥</h3>
+  <div id="customerProducts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+</div>
+
+</div>
+</div>
+
+<!-- زر السلة الجديد - ما بيغطي المحتوى -->
+<div id="cartBar" class="hide fixed bottom-4 left-3 right-3 md:left-auto md:right-6 md:w-[380px] z-30">
+  <button onclick="toggleCart()" class="w-full bg-black text-white p-4 rounded-2xl shadow-2xl flex justify-between items-center">
+    <span class="font-bold">🛒 عرض السلة (<span id="cartCount">0</span>)</span>
+    <span class="font-black text-orange-400"><span id="cartTotalTop">0</span> ل.س</span>
+  </button>
+  <div id="cartDetails" class="hide bg-white rounded-2xl shadow-2xl p-4 mt-2 border">
+    <div id="cartItems" class="max-h-48 overflow-auto text-sm"></div>
+    <div class="flex justify-between font-bold mt-3 pt-3 border-t"><span>المجموع:</span><span id="cartTotal">0</span></div>
+    <button onclick="orderWhatsApp()" class="w-full mt-3 bg-green-600 text-white p-3.5 rounded-xl font-bold">اطلب الآن عبر واتساب 📲</button>
+    <button onclick="toggleCart()" class="w-full mt-2 text-gray-500 text-sm">إخفاء السلة</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const OWNER_EMAILS = ["ahmad@gmail.com"];
+
+const firebaseConfig = {
+  apiKey: "AIzaSyASRIjsUXUY3I0aSF7DTyuFSobHDWg00oQ",
+  authDomain: "food-e9b01.firebaseapp.com",
+  projectId: "food-e9b01",
+  storageBucket: "food-e9b01.firebasestorage.app",
+  messagingSenderId: "840802197181",
+  appId: "1:840802197181:web:3962a1ce0c84231a33a1d4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let allProducts = [];
+let cart = {};
+let shopOwnerId = new URLSearchParams(location.search).get('shop');
+let ownerWhatsapp = "";
+
+function isOwner(email){ return email && OWNER_EMAILS.includes(email.toLowerCase()); }
+
+window.doLogin = async ()=>{
+  try{ await signInWithEmailAndPassword(auth, email.value, password.value); }catch(e){ authMsg.innerText = "خطأ: "+e.message; }
+}
+window.doRegister = async ()=>{
+  try{ await createUserWithEmailAndPassword(auth, email.value, password.value); alert("تم إنشاء الحساب!"); }catch(e){ authMsg.innerText = "خطأ: "+e.message; }
+}
+window.guestLogin = async ()=>{ await signInAnonymously(auth); }
+window.logout = async ()=>{ await signOut(auth); location.reload(); }
+window.toggleCart = ()=>{ document.getElementById('cartDetails').classList.toggle('hide'); }
+window.quickFilter = (t)=>{ document.getElementById('search').value=t; renderCustomer(); }
+
+onAuthStateChanged(auth, async (user)=>{
+  currentUser=user;
+  if(!user) return;
+  document.getElementById('loginScreen').classList.add('hide');
+  document.getElementById('logoutBtn').classList.remove('hide');
+  document.getElementById('userEmail').innerText = user.email || "ضيف";
+  if(shopOwnerId){ showCustomer(shopOwnerId); return; }
+  if(isOwner(user.email)){
+    document.getElementById('heroBox').classList.add('hide');
+    document.getElementById('ownerScreen').classList.remove('hide');
+    document.getElementById('shopLink').value = location.origin + location.pathname + "?shop=" + user.uid;
+    await loadOwnerProducts();
+    const s = await getDoc(doc(db,"owners",user.uid));
+    if(s.exists()){ ownerWhatsapp=s.data().whatsapp||""; document.getElementById('whatsappNum').value=ownerWhatsapp; }
+  } else {
+    const ownersSnap = await getDocs(collection(db,"owners"));
+    if(!ownersSnap.empty){ showCustomer(ownersSnap.docs[0].id); } else { showCustomer(user.uid); }
+  }
+});
+
+async function loadOwnerProducts(){
+  const q = query(collection(db,"products"), where("ownerId","==",currentUser.uid));
+  const snap = await getDocs(q);
+  allProducts = snap.docs.map(d=>({id:d.id, ...d.data()}));
+  renderOwner();
+}
+function renderOwner(){
+  const box=document.getElementById('ownerProducts');
+  box.innerHTML = allProducts.map(p=>`
+    <div class="bg-white p-3 rounded-[20px] shadow flex gap-3 food-card">
+      <img src="${p.image||'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200'}" class="w-20 h-20 object-cover rounded-2xl">
+      <div class="flex-1">
+        <b>${p.name}</b> - ${p.price} <br><span class="text-xs text-gray-500">${p.desc||''}</span><br>
+        <span class="text-xs font-bold ${p.available?'text-green-600':'text-red-600'}">${p.available?'متوفر ✅':'غير متوفر ❌'}</span><br>
+        <button onclick="editProduct('${p.id}')" class="text-blue-600 text-sm font-bold">تعديل</button>
+        <button onclick="delProduct('${p.id}')" class="text-red-600 text-sm font-bold mr-2">حذف</button>
+      </div>
+    </div>`).join('') || "<p class='text-gray-500'>لسا ما ضفت أصناف</p>";
+}
+window.saveWhatsapp = async ()=>{
+  await setDoc(doc(db,"owners",currentUser.uid), {whatsapp: document.getElementById('whatsappNum').value, email: currentUser.email}, {merge:true});
+  alert("تم حفظ رقم الواتساب ✅");
+}
+window.copyLink = ()=>{ navigator.clipboard.writeText(document.getElementById('shopLink').value); alert("تم نسخ رابط مطعمك ✅ ابعتو للزبائن"); }
+window.saveProduct = async ()=>{
+  const data={ ownerId:currentUser.uid, name:pName.value, price:Number(pPrice.value), image:pImage.value, desc:pDesc.value, available: pAvailable.value==='true', createdAt: Date.now() };
+  if(!data.name || !data.price) return alert("حط الاسم والسعر");
+  const id=document.getElementById('editId').value;
+  if(id){ await updateDoc(doc(db,"products",id), data); } else { await addDoc(collection(db,"products"), data); }
+  document.getElementById('editId').value=""; pName.value=""; pPrice.value=""; pImage.value=""; pDesc.value="";
+  await loadOwnerProducts();
+}
+window.editProduct = (id)=>{
+  const p=allProducts.find(x=>x.id===id);
+  document.getElementById('editId').value=id; pName.value=p.name; pPrice.value=p.price; pImage.value=p.image||""; pDesc.value=p.desc||""; pAvailable.value=String(p.available);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+window.delProduct = async (id)=>{ if(confirm("متأكد بدك تحذف؟")){ await deleteDoc(doc(db,"products",id)); await loadOwnerProducts(); } }
+
+async function showCustomer(ownerId){
+  document.getElementById('customerScreen').classList.remove('hide');
+  document.getElementById('cartBar').classList.remove('hide');
+  if(ownerId){
+    const s=await getDoc(doc(db,"owners",ownerId)); if(s.exists()) ownerWhatsapp=s.data().whatsapp||"";
+    const q=query(collection(db,"products"), where("ownerId","==",ownerId));
+    const snap=await getDocs(q);
+    allProducts=snap.docs.map(d=>({id:d.id, ...d.data()}));
+  }
+  renderCustomer();
+}
+window.renderCustomer = ()=>{
+  const q=document.getElementById('search').value.toLowerCase();
+  const f=document.getElementById('filterAvail').value;
+  const list=allProducts.filter(p=>(!q||p.name.toLowerCase().includes(q)) && (f==='all'||String(p.available)===f));
+  document.getElementById('customerProducts').innerHTML=list.map(p=>`
+    <div class="bg-white rounded-[22px] shadow overflow-hidden food-card ${!p.available?'opacity-60':''}">
+      <div class="relative">
+        <img src="${p.image||'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600'}" class="w-full h-48 object-cover">
+        <span class="absolute top-3 right-3 bg-white px-2.5 py-1 rounded-full text-xs font-bold shadow">${p.available?'متوفر ✅':'غير متوفر ❌'}</span>
+        <span class="absolute bottom-3 left-3 bg-black/80 text-white px-3 py-1 rounded-full text-sm font-black">${p.price} ل.س</span>
+      </div>
+      <div class="p-4">
+        <b class="text-lg">${p.name}</b>
+        <p class="text-sm text-gray-500 mt-1 min-h-[20px]">${p.desc||'طعم لا يقاوم، جربو اليوم 😋'}</p>
+        <div class="flex justify-between items-center mt-3">
+          <div class="flex gap-2 items-center bg-gray-100 rounded-full p-1">
+            <button onclick="changeQty('${p.id}',-1)" class="bg-white w-8 h-8 rounded-full font-bold shadow">-</button>
+            <span id="qty-${p.id}" class="font-bold w-4 text-center">${cart[p.id]||0}</span>
+            <button onclick="changeQty('${p.id}',1)" ${!p.available?'disabled':''} class="bg-orange-600 text-white w-8 h-8 rounded-full font-bold">+</button>
+          </div>
+          <button onclick="changeQty('${p.id}',1)" class="bg-orange-600 text-white px-4 py-2 rounded-full font-bold text-sm">أضف 🛒</button>
+        </div>
+      </div>
+    </div>`).join('') || "<p class='text-center text-gray-500'>ما في أصناف بهالمطعم لسا</p>";
+  renderCart();
+}
+window.changeQty=(id,d)=>{ cart[id]=Math.max(0,(cart[id]||0)+d); if(cart[id]===0) delete cart[id]; const el=document.getElementById('qty-'+id); if(el) el.innerText=cart[id]||0; renderCart(); }
+function renderCart(){
+  let total=0, count=0, html="";
+  for(let id in cart){
+    const p=allProducts.find(x=>x.id===id); if(!p) continue;
+    const sub=p.price*cart[id]; total+=sub; count+=cart[id];
+    html+=`<div class="flex justify-between py-1.5 border-b border-gray-100"><span>${p.name} × ${cart[id]}</span><span class="font-bold">${sub}</span></div>`;
+  }
+  document.getElementById('cartItems').innerHTML=html||"السلة فاضية";
+  document.getElementById('cartTotal').innerText=total;
+  document.getElementById('cartTotalTop').innerText=total;
+  document.getElementById('cartCount').innerText=count;
+}
+window.orderWhatsApp = ()=>{
+  if(Object.keys(cart).length===0) return alert("السلة فاضية، ضيف صنف بالأول");
+  if(!ownerWhatsapp) return alert("صاحب المطعم لسا ما حط رقم واتساب");
+  let msg="🔥 طلب جديد من المطعم 🔥\n\n";
+  let total=0;
+  for(let id in cart){
+    const p=allProducts.find(x=>x.id===id); const sub=p.price*cart[id]; total+=sub;
+    msg+=`• ${p.name} - الكمية: ${cart[id]} - السعر: ${sub}\n`;
+  }
+  msg+=`\n💰 المجموع الكلي: ${total}\n\nممكن تأكيد الطلب؟`;
+  window.open(`https://wa.me/${ownerWhatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+if(shopOwnerId && !currentUser){
+  document.getElementById('loginScreen').classList.add('hide');
+  document.getElementById('customerScreen').classList.remove('hide');
+  document.getElementById('cartBar').classList.remove('hide');
+  showCustomer(shopOwnerId);
+}
+</script>
+</body>
+</html>
