@@ -18,6 +18,8 @@ body{font-family:system-ui; background: linear-gradient(rgba(0,0,0,.55), rgba(0,
 @keyframes steamUp{0%{transform:translateY(20px) scale(.8); opacity:0} 50%{opacity:.9} 100%{transform:translateY(-90px) scale(1.7); opacity:0}}
 .steam{position:absolute; width:10px; height:40px; background:rgba(255,255,255,.7); border-radius:50%; filter:blur(6px); animation:steamUp 2.5s ease-in-out infinite; pointer-events:none}
 .btn-main{background:var(--main) !important}
+.side-btn{width:100%; text-align:right; padding:12px 14px; border-radius:14px; font-weight:bold; background:#f3f4f6; margin-bottom:8px;}
+.side-btn.active{background:var(--main); color:white;}
 </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -42,23 +44,57 @@ body{font-family:system-ui; background: linear-gradient(rgba(0,0,0,.55), rgba(0,
 <div id="heroBox" class="hero mx-3 mt-3 rounded-[22px] p-6 text-white text-center md:text-right md:p-10"><h2 id="heroTitle" class="text-3xl md:text-4xl font-black leading-tight">هل تشعر بالجوع؟<br>اطلب الآن وسيصلك الطعام ساخناً</h2><p class="mt-2 text-white/80 text-sm md:text-base">برغر - شاورما - فروج - بيتزا - وكل ما تحبه</p><div class="flex gap-2 justify-center md:justify-start mt-4"><span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">🔥 طعام طازج</span><span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">💰 أسعار مناسبة</span><span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">⭐ جودة مضمونة</span></div></div>
 <div class="p-3 md:p-4">
 <div id="loginScreen"><div class="bg-white/95 backdrop-blur p-6 rounded-[22px] shadow text-center max-w-md mx-auto"><div class="text-5xl mb-2">🍽️</div><h2 class="text-2xl font-black mb-4">أهلاً بك في مطعمي</h2><input id="email" type="email" placeholder="البريد الإلكتروني" class="w-full border p-3 rounded-2xl mb-2 bg-gray-50"><input id="password" type="password" placeholder="كلمة المرور" class="w-full border p-3 rounded-2xl mb-3 bg-gray-50"><button onclick="doLogin()" class="w-full btn-main text-white p-3.5 rounded-2xl font-bold">دخول</button><button onclick="doRegister()" class="w-full mt-2 bg-white border-2 border-orange-100 p-3 rounded-2xl font-bold">إنشاء حساب جديد</button><button onclick="guestLogin()" class="w-full mt-2 text-gray-500 text-sm underline">الدخول كضيف دون حساب</button><p id="authMsg" class="text-red-500 text-sm mt-2"></p></div></div>
+
 <div id="ownerScreen" class="hide">
-  <div class="bg-white p-5 rounded-[22px] shadow mb-4"><h2 class="font-black text-lg mb-1">لوحة تحكم صاحب المطعم 👨‍🍳</h2><p class="text-sm text-gray-500 mb-3">رابط مطعمك للزبائن:</p><div class="flex gap-2"><input id="shopLink" readonly class="flex-1 border p-2.5 rounded-xl text-xs bg-gray-50"><button onclick="copyLink()" class="bg-green-600 text-white px-4 rounded-xl font-bold text-sm">نسخ الرابط</button></div></div>
-  <div class="bg-white p-5 rounded-[22px] shadow mb-4">
-    <h3 class="font-black text-lg mb-3">⚙️ إعدادات الموقع</h3>
-    <label class="text-sm font-bold">اسم المطعم</label><input id="sName" placeholder="مثال: مطعم الشام" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
-    <label class="text-sm font-bold">وصف المطعم</label><input id="sDesc" placeholder="مثال: أطيب فروج مشوي في عزاز" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
-    <label class="text-sm font-bold">صورة المطعم / اللوغو</label><label class="block w-full border-2 border-dashed border-orange-200 bg-orange-50 p-3 rounded-xl mb-2 text-center cursor-pointer"><span class="font-bold text-orange-700">📷 اختر صورة الشعار</span><input id="sLogoFile" type="file" accept="image/*" class="hidden" onchange="handleLogoSelect(event)"></label><img id="sLogoPreview" class="hide w-20 h-20 object-cover rounded-full mb-2">
-    <label class="text-sm font-bold">صورة خلفية الموقع</label><label class="block w-full border-2 border-dashed border-blue-200 bg-blue-50 p-3 rounded-xl mb-2 text-center cursor-pointer"><span class="font-bold text-blue-700">🖼️ اختر صورة الخلفية</span><input id="sBgFile" type="file" accept="image/*" class="hidden" onchange="handleBgSelect(event)"></label><img id="sBgPreview" class="hide w-full h-24 object-cover rounded-xl mb-2">
-    <label class="text-sm font-bold">لون الموقع</label><div class="flex gap-2 mb-2"><button onclick="pickColor('#ea580c')" class="w-10 h-10 rounded-full bg-orange-600 border-2 border-black"></button><button onclick="pickColor('#dc2626')" class="w-10 h-10 rounded-full bg-red-600"></button><button onclick="pickColor('#16a34a')" class="w-10 h-10 rounded-full bg-green-600"></button><button onclick="pickColor('#2563eb')" class="w-10 h-10 rounded-full bg-blue-600"></button><button onclick="pickColor('#111827')" class="w-10 h-10 rounded-full bg-gray-900"></button><input id="sColor" type="color" value="#ea580c" class="w-10 h-10 rounded-full"></div>
-    <label class="text-sm font-bold">رقم التواصل / اتصل بنا</label><input id="sPhone" placeholder="مثال: 9639xxxxxxxx" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
-    <label class="text-sm font-bold">موقع المطعم - رابط خرائط غوغل</label><input id="sLocation" placeholder="الصق رابط خرائط غوغل هنا" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
-    <label class="text-sm font-bold">رقم الواتساب للطلبات</label><input id="whatsappNum" placeholder="9639xxxxxxxx" class="w-full border p-3 rounded-xl mb-3 bg-gray-50">
-    <button onclick="saveSettings()" class="w-full btn-main text-white p-3.5 rounded-xl font-bold">💾 حفظ الإعدادات</button>
+  <div class="bg-white p-4 rounded-[22px] shadow mb-4"><h2 class="font-black text-lg mb-1">لوحة تحكم صاحب المطعم 👨‍🍳</h2><p class="text-sm text-gray-500 mb-2">رابط مطعمك للزبائن:</p><div class="flex gap-2"><input id="shopLink" readonly class="flex-1 border p-2.5 rounded-xl text-xs bg-gray-50"><button onclick="copyLink()" class="bg-green-600 text-white px-4 rounded-xl font-bold text-sm">نسخ الرابط</button></div></div>
+
+  <div class="flex flex-col md:flex-row gap-3 items-start">
+    <!-- القائمة الجانبية -->
+    <div class="w-full md:w-[220px] bg-white p-3 rounded-[22px] shadow shrink-0">
+      <h3 class="font-black mb-3 px-1">القائمة</h3>
+      <button id="btnTab1" onclick="showTab('tab1')" class="side-btn active">🏠 لوحة التحكم</button>
+      <button id="btnTab2" onclick="showTab('tab2')" class="side-btn">⚙️ إعدادات عامة</button>
+      <button id="btnTab3" onclick="showTab('tab3')" class="side-btn">🍽️ إعدادات المطعم</button>
+    </div>
+
+    <!-- المحتوى -->
+    <div class="flex-1 w-full">
+      <!-- تبويب 1 -->
+      <div id="tab1">
+        <div class="bg-white p-5 rounded-[22px] shadow mb-4"><h3 class="font-bold mb-3">➕ إضافة صنف جديد</h3><input id="pName" placeholder="اسم الصنف - مثال: برغر لحم 🍔" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><input id="pPrice" type="number" placeholder="السعر" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><label class="block w-full border-2 border-dashed border-orange-200 bg-orange-50 p-4 rounded-xl mb-2 text-center cursor-pointer"><span class="font-bold text-orange-700">📷 اختر صورة من جهازك</span><input id="pImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageSelect(event)"></label><img id="pImagePreview" class="hide w-full h-40 object-cover rounded-xl mb-2"><input id="pDesc" placeholder="وصف مختصر (اختياري)" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><select id="pAvailable" class="w-full border p-3 rounded-xl mb-3 bg-gray-50"><option value="true">متوفر ✅</option><option value="false">غير متوفر ❌</option></select><button onclick="saveProduct()" class="w-full btn-main text-white p-3.5 rounded-xl font-bold">حفظ الصنف</button><input type="hidden" id="editId"></div>
+        <h3 class="font-bold mb-2 px-1 text-white drop-shadow">أصنافك:</h3><div id="ownerProducts" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- تبويب 2 - إعدادات عامة -->
+      <div id="tab2" class="hide">
+        <div class="bg-white p-5 rounded-[22px] shadow">
+          <h3 class="font-black text-lg mb-3">⚙️ إعدادات عامة</h3>
+          <label class="text-sm font-bold">اسم المطعم</label><input id="sName" placeholder="مثال: مطعم الشام" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
+          <label class="text-sm font-bold">وصف المطعم</label><input id="sDesc" placeholder="مثال: أطيب فروج مشوي في عزاز" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
+          <label class="text-sm font-bold">صورة المطعم / اللوغو</label><label class="block w-full border-2 border-dashed border-orange-200 bg-orange-50 p-3 rounded-xl mb-2 text-center cursor-pointer"><span class="font-bold text-orange-700">📷 اختر صورة الشعار</span><input id="sLogoFile" type="file" accept="image/*" class="hidden" onchange="handleLogoSelect(event)"></label><img id="sLogoPreview" class="hide w-20 h-20 object-cover rounded-full mb-2">
+          <label class="text-sm font-bold">صورة خلفية الموقع</label><label class="block w-full border-2 border-dashed border-blue-200 bg-blue-50 p-3 rounded-xl mb-2 text-center cursor-pointer"><span class="font-bold text-blue-700">🖼️ اختر صورة الخلفية</span><input id="sBgFile" type="file" accept="image/*" class="hidden" onchange="handleBgSelect(event)"></label><img id="sBgPreview" class="hide w-full h-24 object-cover rounded-xl mb-2">
+          <label class="text-sm font-bold">لون الموقع</label><div class="flex gap-2 mb-3"><button onclick="pickColor('#ea580c')" class="w-10 h-10 rounded-full bg-orange-600 border-2 border-black"></button><button onclick="pickColor('#dc2626')" class="w-10 h-10 rounded-full bg-red-600"></button><button onclick="pickColor('#16a34a')" class="w-10 h-10 rounded-full bg-green-600"></button><button onclick="pickColor('#2563eb')" class="w-10 h-10 rounded-full bg-blue-600"></button><button onclick="pickColor('#111827')" class="w-10 h-10 rounded-full bg-gray-900"></button><input id="sColor" type="color" value="#ea580c" class="w-10 h-10 rounded-full"></div>
+          <button onclick="saveSettings()" class="w-full btn-main text-white p-3.5 rounded-xl font-bold">💾 حفظ الإعدادات العامة</button>
+        </div>
+      </div>
+
+      <!-- تبويب 3 - إعدادات المطعم -->
+      <div id="tab3" class="hide">
+        <div class="bg-white p-5 rounded-[22px] shadow">
+          <h3 class="font-black text-lg mb-3">🍽️ إعدادات المطعم</h3>
+          <label class="text-sm font-bold">رقم التواصل / اتصل بنا</label><input id="sPhone" placeholder="مثال: 9639xxxxxxxx" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
+          <label class="text-sm font-bold">رقم الواتساب للطلبات</label><input id="whatsappNum" placeholder="9639xxxxxxxx" class="w-full border p-3 rounded-xl mb-2 bg-gray-50">
+          <label class="text-sm font-bold">موقع المطعم</label>
+          <div class="flex gap-2 mb-2"><input id="sLocation" readonly placeholder="اضغط على زر تحديد الموقع" class="flex-1 border p-3 rounded-xl bg-gray-50"><button onclick="detectLocation()" type="button" class="bg-blue-600 text-white px-4 rounded-xl font-bold text-sm whitespace-nowrap">📍 حدد موقعي</button></div>
+          <button onclick="openGoogleMaps()" type="button" class="w-full mb-2 bg-white border p-2.5 rounded-xl text-sm font-bold">🗺️ افتح خريطة غوغل واختر موقعك</button>
+          <p id="locStatus" class="text-xs text-gray-500 mb-3"></p>
+          <button onclick="saveSettings()" class="w-full btn-main text-white p-3.5 rounded-xl font-bold">💾 حفظ إعدادات المطعم</button>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="bg-white p-5 rounded-[22px] shadow mb-4"><h3 class="font-bold mb-3">➕ إضافة صنف جديد</h3><input id="pName" placeholder="اسم الصنف - مثال: برغر لحم 🍔" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><input id="pPrice" type="number" placeholder="السعر" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><label class="block w-full border-2 border-dashed border-orange-200 bg-orange-50 p-4 rounded-xl mb-2 text-center cursor-pointer"><span class="font-bold text-orange-700">📷 اختر صورة من جهازك</span><input id="pImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageSelect(event)"></label><img id="pImagePreview" class="hide w-full h-40 object-cover rounded-xl mb-2"><input id="pDesc" placeholder="وصف مختصر (اختياري)" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><select id="pAvailable" class="w-full border p-3 rounded-xl mb-3 bg-gray-50"><option value="true">متوفر ✅</option><option value="false">غير متوفر ❌</option></select><button onclick="saveProduct()" class="w-full btn-main text-white p-3.5 rounded-xl font-bold">حفظ الصنف</button><input type="hidden" id="editId"></div>
-  <h3 class="font-bold mb-2 px-1 text-white drop-shadow">أصنافك:</h3><div id="ownerProducts" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 </div>
+
 <div id="customerScreen" class="hide"><div class="flex gap-2 mb-4 sticky top-[68px] z-10 py-2"><input id="search" oninput="renderCustomer()" placeholder="🔍 ابحث عن برغر، شاورما، فروج..." class="flex-1 border p-3 rounded-2xl bg-white shadow-sm"><select id="filterAvail" onchange="renderCustomer()" class="border p-3 rounded-2xl bg-white shadow-sm"><option value="all">الكل</option><option value="true">المتوفر فقط</option></select></div><div class="flex gap-2 mb-4 overflow-auto pb-1"><button onclick="quickFilter('')" class="whitespace-nowrap bg-black text-white px-4 py-1.5 rounded-full text-sm">الكل 🍽️</button><button onclick="quickFilter('برغر')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍔 برغر</button><button onclick="quickFilter('شاورما')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🌯 شاورما</button><button onclick="quickFilter('فروج')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍗 فروج</button><button onclick="quickFilter('بيتزا')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍕 بيتزا</button><button onclick="quickFilter('عصير')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🥤 عصير</button></div><h3 class="font-black text-lg mb-3 px-1 text-white drop-shadow">قائمة اليوم 🔥</h3><div id="customerProducts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>
 </div></div>
 <footer class="fixed bottom-0 left-0 right-0 bg-black/85 backdrop-blur text-white text-center py-3 z-20"><p class="text-sm font-bold">طوّره المبرمج عمر درويش</p></footer>
@@ -72,11 +108,14 @@ const firebaseConfig = { apiKey: "AIzaSyASRIjsUXUY3I0aSF7DTyuFSobHDWg00oQ", auth
 const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
 let currentUser=null, allProducts=[], cart={}, shopOwnerId=new URLSearchParams(location.search).get('shop'), ownerWhatsapp="", selectedImageBase64="", selectedLogo="", selectedBg="", selectedColor="#ea580c";
 function isOwner(email){ return email && OWNER_EMAILS.includes(email.toLowerCase()); }
+window.showTab=(id)=>{ ['tab1','tab2','tab3'].forEach(t=>document.getElementById(t).classList.add('hide')); document.getElementById(id).classList.remove('hide'); ['btnTab1','btnTab2','btnTab3'].forEach(b=>document.getElementById(b).classList.remove('active')); if(id==='tab1') document.getElementById('btnTab1').classList.add('active'); if(id==='tab2') document.getElementById('btnTab2').classList.add('active'); if(id==='tab3') document.getElementById('btnTab3').classList.add('active'); }
 function applySettings(s){ if(!s) return; if(s.name){ document.getElementById('shopNameTop').innerText=s.name; document.getElementById('heroTitle').innerHTML=s.name+"<br>اطلب الآن وسيصلك الطعام ساخناً"; document.title=s.name; } if(s.desc) document.getElementById('shopDescTop').innerText=s.desc; if(s.logo){ const l=document.getElementById('shopLogo'); l.src=s.logo; l.classList.remove('hide'); document.getElementById('shopLogoEmoji').classList.add('hide'); } if(s.bg) document.body.style.setProperty('--bgImg', `url('${s.bg}')`); if(s.color){ selectedColor=s.color; document.documentElement.style.setProperty('--main', s.color); const c=document.getElementById('sColor'); if(c) c.value=s.color; } if(s.phone){ const b=document.getElementById('callBtn'); b.href='tel:'+s.phone; b.classList.remove('hide'); } if(s.location){ const b=document.getElementById('locationBtn'); b.href=s.location; b.classList.remove('hide'); } if(s.whatsapp) ownerWhatsapp=s.whatsapp; }
 window.pickColor=(c)=>{ selectedColor=c; document.documentElement.style.setProperty('--main', c); document.getElementById('sColor').value=c; }
 window.handleLogoSelect=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=(ev)=>{ selectedLogo=ev.target.result; const p=document.getElementById('sLogoPreview'); p.src=selectedLogo; p.classList.remove('hide'); }; r.readAsDataURL(f); }
 window.handleBgSelect=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=(ev)=>{ selectedBg=ev.target.result; const p=document.getElementById('sBgPreview'); p.src=selectedBg; p.classList.remove('hide'); }; r.readAsDataURL(f); }
 window.handleImageSelect=(event)=>{ const file=event.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=(e)=>{ selectedImageBase64=e.target.result; const prev=document.getElementById('pImagePreview'); prev.src=selectedImageBase64; prev.classList.remove('hide'); }; reader.readAsDataURL(file); };
+window.detectLocation=()=>{ const st=document.getElementById('locStatus'); st.innerText="جاري تحديد موقعك... اسمح للمتصفح بالوصول للموقع"; if(!navigator.geolocation){ st.innerText="متصفحك لا يدعم تحديد الموقع"; return; } navigator.geolocation.getCurrentPosition((pos)=>{ const lat=pos.coords.latitude, lng=pos.coords.longitude; const link=`https://www.google.com/maps?q=${lat},${lng}`; document.getElementById('sLocation').value=link; st.innerText="✅ تم تحديد موقعك بنجاح!"; alert("تم تحديد موقع مطعمك ✅"); }, ()=>{ st.innerText="لم يتم السماح بالوصول للموقع، افتح خريطة غوغل"; }); }
+window.openGoogleMaps=()=>{ window.open("https://www.google.com/maps", "_blank"); }
 window.saveSettings=async()=>{ const data={ name: document.getElementById('sName').value, desc: document.getElementById('sDesc').value, phone: document.getElementById('sPhone').value, location: document.getElementById('sLocation').value, whatsapp: document.getElementById('whatsappNum').value, color: document.getElementById('sColor').value, email: currentUser.email }; if(selectedLogo) data.logo=selectedLogo; if(selectedBg) data.bg=selectedBg; await setDoc(doc(db,"owners",currentUser.uid), data, {merge:true}); applySettings(data); alert("تم حفظ الإعدادات ✅"); }
 window.doLogin=async()=>{ try{ await signInWithEmailAndPassword(auth, email.value, password.value); }catch(e){ authMsg.innerText="حدث خطأ: "+e.message; } }
 window.doRegister=async()=>{ try{ await createUserWithEmailAndPassword(auth, email.value, password.value); alert("تم إنشاء الحساب بنجاح!"); }catch(e){ authMsg.innerText="حدث خطأ: "+e.message; } }
