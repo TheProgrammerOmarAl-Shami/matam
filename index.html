@@ -23,7 +23,8 @@ function toggleTheme() {
   var d = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('theme', d ? 'dark' : 'light'); } catch (e) {}
   syncThemeBtn();
-}document.addEventListener('DOMContentLoaded', syncThemeBtn);
+}
+document.addEventListener('DOMContentLoaded', syncThemeBtn);
 </script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -90,7 +91,187 @@ html.dark body {
   box-shadow: 8px 0 28px rgba(0, 0, 0, 0.35);
   padding: 20px;
   overflow-y: auto;
-}39, 0.18);
+}
+#sideMenu.open {
+  left: 0;
+}
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 50;
+  display: none;
+}
+#overlay.show {
+  display: block;
+}
+.side-btn {
+  width: 100%;
+  text-align: right;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  background: #f3f4f6;
+  margin-bottom: 10px;
+  transition: 0.15s;
+}
+.side-btn.active {
+  background: var(--main);
+  color: #ffffff;
+}
+#mapPicker {
+  height: 300px;
+  width: 100%;
+  border-radius: 16px;
+  z-index: 1;
+}
+#mapModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 70;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+#mapModal.show {
+  display: flex;
+}
+.surface-card, .owner-box {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+.owner-box {
+  max-width: 740px;
+  margin-left: auto;
+  margin-right: auto;
+  border-top: 4px solid var(--main);
+}
+.owner-box h3 {
+  color: var(--main);
+  font-weight: 800;
+}
+html.dark header {
+  background: rgba(17, 24, 39, 0.94) !important;
+  color: #f9fafb;
+}
+html.dark .surface-card,
+html.dark .owner-box,
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background: rgba(31, 41, 55, 0.95) !important;
+  color: #f9fafb;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+html.dark .bg-gray-100,
+html.dark .bg-gray-50 {
+  background: #374151 !important;
+  color: #f9fafb;
+}
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background: rgba(17, 24, 39, 0.78) !important;
+  color: #f9fafb !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #9ca3af;
+}
+html.dark .text-gray-500,
+html.dark .text-gray-600 {
+  color: #cbd5e1 !important;
+}
+html.dark #sideMenu {
+  background: #111827;
+  color: #f9fafb;
+}
+html.dark .side-btn {
+  background: #1f2937;
+  color: #f9fafb;
+}
+html.dark .side-btn.active {
+  background: var(--main);
+  color: #ffffff;
+}
+#logoBtn {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+#logoBtn:hover {
+  transform: scale(1.06);
+}
+.logo-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 230px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  padding: 8px;
+  z-index: 65;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+.logo-menu-head {
+  font-size: 12px;
+  color: #6b7280;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  margin-bottom: 6px;
+  word-break: break-all;
+}
+.logo-item {
+  display: block;
+  width: 100%;
+  text-align: right;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.logo-item:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+.logo-item.danger {
+  color: #dc2626;
+}
+html.dark .logo-menu {
+  background: #1f2937;
+  color: #f9fafb;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+html.dark .logo-menu-head {
+  color: #9ca3af;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+html.dark .logo-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.skeleton-card {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 22px;
+  overflow: hidden;
+  animation: pulse 1.4s infinite ease-in-out;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+.cat-pill.active {
+  background: var(--main) !important;
+  color: #ffffff !important;
+  font-weight: 800;
+}
+.qr-card-preview {
+  background: #ffffff;
+  color: #111827;
+  border: 2px dashed rgba(17, 24, 39, 0.18);
   border-radius: 20px;
   padding: 20px;
   text-align: center;
@@ -113,7 +294,46 @@ html.dark body {
   }
 }
 </style>
-</head>label="خيارات الحساب والشعار">
+</head>
+<body class="min-h-screen pb-36">
+<div id="overlay" onclick="toggleMenu()"></div>
+
+<aside id="sideMenu" aria-label="القائمة الجانبية">
+  <div class="flex justify-between items-center mb-5">
+    <b class="text-lg font-extrabold">إدارة المطعم ☰</b>
+    <button type="button" onclick="toggleMenu()" class="bg-gray-100 w-8 h-8 rounded-full font-bold">✕</button>
+  </div>
+  <button type="button" id="btnTab1" onclick="showTab('tab1'); toggleMenu()" class="side-btn active">🍽️ الأصناف والمنيو</button>
+  <button type="button" id="btnTabOrders" onclick="showTab('tabOrders'); toggleMenu()" class="side-btn">📋 سجل الطلبات</button>
+  <button type="button" id="btnTabQR" onclick="showTab('tabQR'); toggleMenu()" class="side-btn">🔳 QR الطاولات</button>
+  <button type="button" id="btnTab2" onclick="showTab('tab2'); toggleMenu()" class="side-btn">🎨 الهوية والألوان</button>
+  <button type="button" id="btnTab3" onclick="showTab('tab3'); toggleMenu()" class="side-btn">📍 الموقع والطلب</button>
+  <button type="button" id="btnTabBrand" onclick="showTab('tabBrand'); toggleMenu()" class="side-btn">🏷️ بيانات المطور والبيع</button>
+  <div class="mt-6 p-3.5 bg-orange-50 dark:bg-gray-800 rounded-2xl text-center border border-orange-200/60">
+    <p class="text-xs font-extrabold" id="sideBrandTitle">إصدار احترافي جاهز للتشغيل</p>
+    <p class="text-[11px] text-gray-600 dark:text-gray-300 mt-1" id="sideBrandDev">تطوير: المهندس عمر</p>
+    <a id="sideBrandWa" href="https://wa.me/963959219308" target="_blank" rel="noopener" class="inline-block mt-2 bg-green-600 text-white px-3 py-1.5 rounded-full font-bold text-xs">تواصل عبر واتساب 📲</a>
+  </div>
+</aside>
+
+<div id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+  <div class="bg-white w-full max-w-lg rounded-[22px] p-4 shadow-2xl">
+    <h3 id="mapModalTitle" class="font-black text-lg mb-1">📍 اختر موقع المطعم على الخريطة</h3>
+    <p class="text-xs text-gray-500 mb-3">انقر على الخريطة لتحديد الموقع، ثم اضغط تأكيد الموقع</p>
+    <div id="mapPicker"></div>
+    <p id="pickedLoc" class="text-xs text-gray-600 mt-2 font-semibold">لم يتم اختيار موقع بعد</p>
+    <div class="flex gap-2 mt-3">
+      <button type="button" onclick="confirmLocation()" class="flex-1 bg-green-600 text-white p-3 rounded-xl font-bold text-sm">✅ تأكيد الموقع</button>
+      <button type="button" onclick="closeMap()" class="flex-1 bg-gray-100 p-3 rounded-xl font-bold text-sm">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<header class="bg-white/95 backdrop-blur shadow sticky top-0 z-30">
+  <div class="max-w-6xl mx-auto px-3 py-2.5 flex justify-between items-center gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="relative shrink-0" id="logoWrap">
+        <button type="button" id="logoBtn" onclick="toggleLogoMenu(event)" class="rounded-full block focus:outline-none" aria-label="خيارات الحساب والشعار">
           <img id="shopLogo" src="" alt="شعار المطعم" class="hide w-11 h-11 rounded-full object-cover border border-gray-200">
           <div id="shopLogoEmoji" class="w-11 h-11 rounded-full flex items-center justify-center text-xl text-white font-bold shadow" style="background:var(--main)">🍽️</div>
         </button>
@@ -143,7 +363,82 @@ html.dark body {
       <button type="button" onclick="toggleMenu()" id="menuBtn" class="hide bg-gray-900 text-white w-9 h-9 rounded-full font-black text-base leading-none flex items-center justify-center" title="فتح القائمة">☰</button>
     </div>
   </div>
-</header>alt="معاينة الصنف" class="hide w-full h-44 object-cover rounded-xl mb-3">
+</header>
+
+<main class="max-w-6xl mx-auto relative z-10">
+  <section id="heroBox" class="hero mx-3 mt-4 rounded-[24px] p-6 md:p-10 text-white shadow-xl">
+    <div class="max-w-2xl">
+      <span id="heroTag" class="inline-block bg-white/15 backdrop-blur px-3.5 py-1 rounded-full text-xs font-bold mb-3">✨ قائمة الطعام الرقمية الفورية</span>
+      <h1 id="heroTitle" class="text-2xl sm:text-3xl md:text-4xl font-black leading-snug">مذاق استثنائي يُحضّر بعناية<br>اطلب الآن بضغطة واحدة</h1>
+      <p id="heroSub" class="mt-2.5 text-white/85 text-sm md:text-base">تصفح الأصناف، خصّص إضافاتك، وأرسل طلبك مباشرة عبر واتساب مع حساب فوري للمجموع.</p>
+      <div class="flex flex-wrap gap-2 mt-4">
+        <span class="bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold">🔥 تحضير طازج</span>
+        <span class="bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold">⚡ طلب سريع عبر واتساب</span>
+        <span id="heroModePill" class="bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold">🏪 استلام من المطعم</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="p-3 md:p-5">
+    <!-- شاشة تسجيل الدخول -->
+    <section id="loginScreen">
+      <div class="surface-card p-6 md:p-8 rounded-[24px] max-w-md mx-auto text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl text-white shadow-lg mb-3" style="background:var(--main)">🍽️</div>
+        <h2 class="text-2xl font-black mb-1">مرحباً بك</h2>
+        <p class="text-xs text-gray-500 mb-5">سجّل دخولك لإدارة المطعم أو ادخل كضيف لتصفح المنيو والطلب</p>
+        <input id="email" type="email" placeholder="البريد الإلكتروني" class="w-full border p-3 rounded-2xl mb-2.5 bg-gray-50 text-sm">
+        <input id="password" type="password" placeholder="كلمة المرور" class="w-full border p-3 rounded-2xl mb-3.5 bg-gray-50 text-sm">
+        <button type="button" onclick="doLogin()" class="w-full btn-main text-white p-3.5 rounded-2xl font-extrabold text-sm">تسجيل الدخول</button>
+        <button type="button" onclick="doRegister()" class="w-full mt-2.5 bg-white border border-gray-200 p-3 rounded-2xl font-bold text-sm">إنشاء حساب جديد</button>
+        <button type="button" onclick="guestLogin()" class="w-full mt-3 text-gray-500 text-xs font-bold underline">الدخول كضيف دون حساب</button>
+        <p id="authMsg" class="text-red-600 text-xs font-bold mt-3"></p>
+      </div>
+    </section>
+
+    <!-- لوحة تحكم صاحب المطعم -->
+    <section id="ownerScreen" class="hide space-y-4">
+      <div class="owner-box p-4 md:p-5 rounded-[22px]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-black text-lg">لوحة تحكم صاحب المطعم 👨‍🍳</h2>
+          <button type="button" onclick="openPreviewCustomer()" class="bg-gray-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">👁️ معاينة واجهة الزبون</button>
+        </div>
+        <p class="text-xs text-gray-500 mb-2">شارك هذا الرابط المباشر مع زبائنك لعرض المنيو والطلب:</p>
+        <div class="flex gap-2">
+          <input id="shopLink" readonly class="flex-1 border p-2.5 rounded-xl text-xs bg-gray-50">
+          <button type="button" onclick="copyLink()" class="bg-green-600 text-white px-4 rounded-xl font-bold text-xs shrink-0">نسخ الرابط</button>
+        </div>
+      </div>
+
+      <!-- تبويب 1: إدارة الأصناف -->
+      <div id="tab1" class="space-y-4">
+        <div class="owner-box p-5 rounded-[22px]">
+          <h3 class="text-base mb-3">➕ إضافة أو تعديل صنف</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+            <input id="pName" placeholder="اسم الصنف (مثال: برغر لحم مدخن)" class="border p-3 rounded-xl bg-gray-50 text-sm">
+            <input id="pPrice" type="number" min="0" step="any" placeholder="السعر الأساسي" class="border p-3 rounded-xl bg-gray-50 text-sm">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+            <select id="pCategory" class="border p-3 rounded-xl bg-gray-50 text-sm">
+              <option value="برغر">🍔 برغر</option>
+              <option value="شاورما">🌯 شاورما</option>
+              <option value="فروج">🍗 فروج</option>
+              <option value="بيتزا">🍕 بيتزا</option>
+              <option value="عصير">🥤 عصير ومشروبات</option>
+              <option value="مقبلات">🍟 مقبلات وإضافات</option>
+              <option value="حلويات">🍰 حلويات</option>
+            </select>
+            <select id="pAvailable" class="border p-3 rounded-xl bg-gray-50 text-sm">
+              <option value="true">متوفر للطلب ✅</option>
+              <option value="false">غير متوفر حالياً ❌</option>
+            </select>
+          </div>
+          <input id="pAddons" placeholder="إضافات اختيارية مع السعر (مثال: جبنة +500، بطاطا +1000)" class="w-full border p-3 rounded-xl mb-2.5 bg-gray-50 text-sm">
+          <input id="pDesc" placeholder="وصف مختصر للصنف (المكونات أو الطعم)" class="w-full border p-3 rounded-xl mb-2.5 bg-gray-50 text-sm">
+          <label class="block w-full border-2 border-dashed border-orange-300 bg-orange-50/70 p-3.5 rounded-xl mb-2.5 text-center cursor-pointer">
+            <span class="font-bold text-orange-800 text-sm">📷 اختر صورة الصنف من جهازك</span>
+            <input id="pImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageSelect(event)">
+          </label>
+          <img id="pImagePreview" alt="معاينة الصنف" class="hide w-full h-44 object-cover rounded-xl mb-3">
           <div class="flex gap-2">
             <button type="button" onclick="saveProduct()" class="flex-1 btn-main text-white p-3.5 rounded-xl font-extrabold text-sm">💾 حفظ الصنف</button>
             <button type="button" onclick="resetProductForm()" class="bg-gray-200 text-gray-800 px-4 rounded-xl font-bold text-sm">تفريغ</button>
@@ -169,7 +464,143 @@ html.dark body {
           </div>
           <div id="ordersList" class="space-y-2.5 text-sm"></div>
         </div>
-      </div>2">
+      </div>
+
+      <!-- تبويب 3: توليد QR للطاولات (فردي وجماعي) -->
+      <div id="tabQR" class="hide">
+        <div class="owner-box p-5 rounded-[22px] space-y-4">
+          <div>
+            <h3 class="text-base mb-1">🔳 مولّد رمز QR للطاولات (فردي وجماعي)</h3>
+            <p class="text-xs text-gray-500">ولّد رمز QR لطاولة واحدة أو لعدة طاولات دفعة واحدة، وحمّل الصور أو اطبع البطاقات مباشرة.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-xs font-bold block mb-1">رقم أو اسم الطاولة (للتوليد الفردي)</label>
+              <input id="qrTableNum" value="1" placeholder="مثال: 1 أو VIP-2" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">عبارة دعوة للزبون</label>
+              <input id="qrCaption" value="امسح الكود لطلب وجبتك مباشرة" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+            </div>
+          </div>
+
+          <button type="button" onclick="generateTableQR()" class="w-full btn-main text-white p-3 rounded-xl font-extrabold text-sm">⚡ توليد رمز QR للطاولة</button>
+
+          <div id="qrResultBox" class="hide space-y-3">
+            <div class="qr-card-preview" id="qrCardContent">
+              <div class="text-xs font-bold text-orange-700 mb-1" id="qrShopLabel">مطعمي الذكي</div>
+              <div class="text-xl font-black mb-2" id="qrTableTitle">طاولة رقم 1</div>
+              <div id="qrCanvasWrap" class="flex justify-center my-3"></div>
+              <p class="text-xs font-bold text-gray-700" id="qrCaptionText">امسح الكود لطلب وجبتك مباشرة</p>
+              <p class="text-[10px] text-gray-400 mt-2 break-all" id="qrUrlText"></p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="copyTableQRLink()" class="flex-1 bg-gray-900 text-white p-3 rounded-xl font-bold text-xs">📋 نسخ رابط الطاولة</button>
+              <button type="button" onclick="downloadQRImage()" class="flex-1 bg-blue-600 text-white p-3 rounded-xl font-bold text-xs">⬇️ تحميل صورة QR</button>
+              <button type="button" onclick="printQRCard()" class="flex-1 bg-green-600 text-white p-3 rounded-xl font-bold text-xs">🖨️ طباعة كرت الطاولة</button>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-gray-200 space-y-3">
+            <h4 class="font-extrabold text-sm">🔢 توليد جماعي لعدة طاولات دفعة واحدة</h4>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs font-bold block mb-1">من رقم الطاولة</label>
+                <input id="qrBulkFrom" type="number" min="1" value="1" class="w-full border p-2.5 rounded-xl bg-gray-50 text-sm">
+              </div>
+              <div>
+                <label class="text-xs font-bold block mb-1">إلى رقم الطاولة</label>
+                <input id="qrBulkTo" type="number" min="1" value="6" class="w-full border p-2.5 rounded-xl bg-gray-50 text-sm">
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="generateBulkQRs()" class="flex-1 bg-gray-900 text-white p-3 rounded-xl font-bold text-xs">🔳 توليد دفعة الطاولات</button>
+              <button type="button" id="btnPrintBulkQR" onclick="printBulkQRs()" class="hide flex-1 bg-green-600 text-white p-3 rounded-xl font-bold text-xs">🖨️ طباعة جميع البطاقات</button>
+            </div>
+            <div id="qrBulkGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب 4: الهوية والألوان -->
+      <div id="tab2" class="hide">
+        <div class="owner-box p-5 rounded-[22px] space-y-3">
+          <h3 class="text-base mb-1">🎨 الهوية البصرية والألوان</h3>
+          <div>
+            <label class="text-xs font-bold block mb-1">اسم المطعم</label>
+            <input id="sName" placeholder="مثال: مطعم الشام" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">وصف المطعم</label>
+            <input id="sDesc" placeholder="مثال: أطيب مشاوي وفروج طازج" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">رمز العملة المعروض للزبون</label>
+            <input id="sCurrency" placeholder="مثال: ل.س أو $ أو ر.س" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">شعار المطعم</label>
+            <label class="block w-full border-2 border-dashed border-orange-300 bg-orange-50/70 p-3 rounded-xl text-center cursor-pointer">
+              <span class="font-bold text-orange-800 text-xs">📷 اختر صورة الشعار</span>
+              <input id="sLogoFile" type="file" accept="image/*" class="hidden" onchange="handleLogoSelect(event)">
+            </label>
+            <img id="sLogoPreview" alt="معاينة الشعار" class="hide w-20 h-20 object-cover rounded-full mt-2 border">
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">خلفية الصفحة</label>
+            <label class="block w-full border-2 border-dashed border-blue-300 bg-blue-50/70 p-3 rounded-xl text-center cursor-pointer">
+              <span class="font-bold text-blue-800 text-xs">🖼️ اختر صورة الخلفية</span>
+              <input id="sBgFile" type="file" accept="image/*" class="hidden" onchange="handleBgSelect(event)">
+            </label>
+            <img id="sBgPreview" alt="معاينة الخلفية" class="hide w-full h-24 object-cover rounded-xl mt-2">
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1.5">اللون الرئيسي للواجهة</label>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="pickColor('#ea580c')" class="w-9 h-9 rounded-full bg-orange-600 border-2 border-white shadow"></button>
+              <button type="button" onclick="pickColor('#dc2626')" class="w-9 h-9 rounded-full bg-red-600 border-2 border-white shadow"></button>
+              <button type="button" onclick="pickColor('#16a34a')" class="w-9 h-9 rounded-full bg-green-600 border-2 border-white shadow"></button>
+              <button type="button" onclick="pickColor('#2563eb')" class="w-9 h-9 rounded-full bg-blue-600 border-2 border-white shadow"></button>
+              <button type="button" onclick="pickColor('#111827')" class="w-9 h-9 rounded-full bg-gray-900 border-2 border-white shadow"></button>
+              <input id="sColor" type="color" value="#ea580c" class="w-10 h-10 rounded-full cursor-pointer">
+            </div>
+          </div>
+          <button type="button" onclick="saveSettings()" class="w-full btn-main text-white p-3.5 rounded-xl font-extrabold text-sm">💾 حفظ إعدادات الهوية</button>
+        </div>
+      </div>
+
+      <!-- تبويب 5: الموقع ونظام الطلب -->
+      <div id="tab3" class="hide">
+        <div class="owner-box p-5 rounded-[22px] space-y-3">
+          <h3 class="text-base mb-1">📍 الموقع ونظام الطلب</h3>
+          <div>
+            <label class="text-xs font-bold block mb-1">نظام الخدمة المتاح في المطعم</label>
+            <select id="sServiceMode" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+              <option value="pickup_only">🏪 استلام من المطعم فقط (بدون توصيل)</option>
+              <option value="pickup_and_dinein">🍽️ استلام من المطعم + طلب داخل الصالة (بدون توصيل)</option>
+              <option value="delivery_and_pickup">🛵 توصيل + استلام من المطعم</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">ساعات العمل / ملاحظة الاستلام</label>
+            <input id="sHours" placeholder="مثال: يومياً من 11 صباحاً حتى 11 مساءً - الاستلام من الفرع الرئيسي" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-xs font-bold block mb-1">رقم الهاتف للاتصال</label>
+              <input id="sPhone" placeholder="مثال: 9639xxxxxxxx" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">رقم واتساب لاستقبال الطلبات</label>
+              <input id="whatsappNum" placeholder="9639xxxxxxxx" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">رابط أو إحداثيات موقع المطعم</label>
+            <input id="sLocation" readonly placeholder="اختر الموقع من الخريطة أو موقعك الحالي" class="w-full border p-3 rounded-xl bg-gray-50 text-sm mb-2">
+            <div class="flex gap-2">
               <button type="button" onclick="openMapPicker()" class="flex-1 bg-blue-600 text-white p-3 rounded-xl font-bold text-xs">🗺️ تحديد على الخريطة</button>
               <button type="button" onclick="detectLocation()" class="flex-1 bg-gray-900 text-white p-3 rounded-xl font-bold text-xs">📍 موقعي الحالي</button>
             </div>
@@ -188,7 +619,40 @@ html.dark body {
             <label class="text-xs font-bold block mb-1">اسم المطور أو العلامة التقنية</label>
             <input id="bDevName" value="المهندس عمر" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
           </div>
-          <div>shadow">قائمة اليوم 🔥</h2>
+          <div>
+            <label class="text-xs font-bold block mb-1">رقم واتساب الدعم الفني</label>
+            <input id="bWaPhone" value="963959219308" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">رسالة واتساب الافتراضية للدعم</label>
+            <input id="bWaMsg" value="مرحبا، أرغب بالتواصل بخصوص نظام المطاعم" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+          </div>
+          <button type="button" onclick="saveBrandConfig()" class="w-full btn-main text-white p-3.5 rounded-xl font-extrabold text-sm">💾 حفظ بيانات الدعم والتسليم</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- شاشة الزبون -->
+    <section id="customerScreen" class="hide">
+      <div class="surface-card p-3 rounded-2xl mb-3 flex flex-col sm:flex-row gap-2 sticky top-[68px] z-20">
+        <input id="search" oninput="renderCustomer()" placeholder="🔍 ابحث عن صنف أو مكوّن..." class="flex-1 border px-3.5 py-2.5 rounded-xl bg-white text-sm">
+        <select id="filterAvail" onchange="renderCustomer()" class="border px-3.5 py-2.5 rounded-xl bg-white text-sm font-semibold">
+          <option value="all">جميع الأصناف</option>
+          <option value="true">المتوفر فقط</option>
+        </select>
+      </div>
+
+      <div id="categoryBar" class="flex gap-2 mb-4 overflow-x-auto pb-1">
+        <button type="button" data-cat="" onclick="quickFilter('')" class="cat-pill active whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-xs font-bold shadow">الكل 🍽️</button>
+        <button type="button" data-cat="برغر" onclick="quickFilter('برغر')" class="cat-pill whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-xs font-bold shadow">🍔 برغر</button>
+        <button type="button" data-cat="شاورما" onclick="quickFilter('شاورما')" class="cat-pill whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-xs font-bold shadow">🌯 شاورما</button>
+        <button type="button" data-cat="فروج" onclick="quickFilter('فروج')" class="cat-pill whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-xs font-bold shadow">🍗 فروج</button>
+        <button type="button" data-cat="بيتزا" onclick="quickFilter('بيتزا')" class="cat-pill whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-xs font-bold shadow">🍕 بيتزا</button>
+        <button type="button" data-cat="عصير" onclick="quickFilter('عصير')" class="cat-pill whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-xs font-bold shadow">🥤 عصير</button>
+      </div>
+
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="font-black text-lg text-white drop-shadow">قائمة اليوم 🔥</h2>
         <span id="hoursInfoCustomer" class="text-xs text-white/90 bg-black/45 px-3 py-1 rounded-full hidden sm:inline-block"></span>
       </div>
 
@@ -221,7 +685,265 @@ html.dark body {
       <input id="tableNumber" placeholder="رقم الطاولة (اختياري)" class="hide w-full border p-2.5 rounded-xl text-xs bg-gray-50">
       <input id="deliveryAddress" placeholder="العنوان بالتفصيل للتوصيل" class="hide w-full border p-2.5 rounded-xl text-xs bg-gray-50">
       <input id="orderNote" placeholder="ملاحظات عامة على الطلب (مثال: بدون صوص حار)" class="w-full border p-2.5 rounded-xl text-xs bg-gray-50">
-    </div>(document.getElementById("qrCaption").value || "امسح الكود لطلب وجبتك مباشرة").trim();
+    </div>
+
+    <div class="flex justify-between font-black text-base mt-3 pt-3 border-t border-gray-200">
+      <span>المجموع النهائي:</span>
+      <span><span id="cartTotal">0</span> <span class="curLabel">ل.س</span></span>
+    </div>
+
+    <button type="button" onclick="orderWhatsApp()" class="w-full mt-3 bg-green-600 hover:bg-green-700 text-white p-3.5 rounded-xl font-extrabold text-sm">إرسال الطلب عبر واتساب 📲</button>
+    <button type="button" onclick="toggleCart()" class="w-full mt-2 text-gray-500 text-xs font-bold py-1">إخفاء السلة</button>
+  </div>
+</div>
+
+<!-- منطقة الطباعة المخصصة لبطاقات QR -->
+<div id="qrPrintArea" class="hide"></div>
+
+<footer class="fixed bottom-0 left-0 right-0 bg-gray-950/95 backdrop-blur text-white text-center py-2.5 z-20 px-3 border-t border-white/10">
+  <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-xs">
+    <span class="font-bold" id="footerCopyText">جميع الحقوق محفوظة © 2026 — المهندس عمر</span>
+    <a id="footerWaLink" href="https://wa.me/963959219308?text=مرحبا%20عمر،%20أرغب%20بالتواصل%20بخصوص%20النظام" target="_blank" rel="noopener" class="bg-green-600 text-white px-3 py-1 rounded-full font-bold text-[11px]">تواصل على واتساب 📲</a>
+  </div>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, setDoc, getDoc, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const OWNER_EMAILS = ["ahmad@gmail.com"];
+const firebaseConfig = {
+  apiKey: "AIzaSyASRIjsUXUY3I0aSF7DTyuFSobHDWg00oQ",
+  authDomain: "food-e9b01.firebaseapp.com",
+  projectId: "food-e9b01",
+  storageBucket: "food-e9b01.firebasestorage.app",
+  messagingSenderId: "840802197181",
+  appId: "1:840802197181:web:3962a1ce0c84231a33a1d4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const urlParams = new URLSearchParams(location.search);
+let currentUser = null;
+let allProducts = [];
+let cart = {};
+let activeOwnerId = urlParams.get("shop") || "";
+let tableFromUrl = (urlParams.get("table") || "").trim();
+let ownerWhatsapp = "";
+let currencyLabel = "ل.س";
+let serviceMode = "pickup_only";
+let selectedImageBase64 = "";
+let selectedLogo = "";
+let selectedBg = "";
+let selectedColor = "#ea580c";
+let mapObj = null;
+let mapMarker = null;
+let pickedLat = null;
+let pickedLng = null;
+let latestTableQRUrl = "";
+
+let brandConfig = {
+  devName: "المهندس عمر",
+  waPhone: "963959219308",
+  waMsg: "مرحبا، أرغب بالتواصل بخصوص نظام المطاعم"
+};
+
+function isOwner(email) {
+  return Boolean(email && OWNER_EMAILS.includes(email.toLowerCase()));
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
+}
+
+function playOrderAlertSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(740, ctx.currentTime);
+    osc.frequency.setValueAtTime(980, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.28);
+  } catch (e) {}
+}
+
+function applyBrandConfig(cfg) {
+  if (!cfg) return;
+  brandConfig = {
+    devName: (cfg.devName || "المهندس عمر").trim(),
+    waPhone: (cfg.waPhone || "963959219308").replace(/[^0-9]/g, ""),
+    waMsg: (cfg.waMsg || "مرحبا، أرغب بالتواصل بخصوص نظام المطاعم").trim()
+  };
+  const waHref = `https://wa.me/${brandConfig.waPhone}?text=${encodeURIComponent(brandConfig.waMsg)}`;
+  const copyEl = document.getElementById("footerCopyText");
+  const waFoot = document.getElementById("footerWaLink");
+  const sideDev = document.getElementById("sideBrandDev");
+  const sideWa = document.getElementById("sideBrandWa");
+  if (copyEl) copyEl.innerText = `جميع الحقوق محفوظة © 2026 — ${brandConfig.devName}`;
+  if (waFoot) waFoot.href = waHref;
+  if (sideDev) sideDev.innerText = `تطوير: ${brandConfig.devName}`;
+  if (sideWa) sideWa.href = waHref;
+}
+
+window.saveBrandConfig = async () => {
+  const cfg = {
+    devName: (document.getElementById("bDevName").value || "المهندس عمر").trim(),
+    waPhone: (document.getElementById("bWaPhone").value || "963959219308").replace(/[^0-9]/g, ""),
+    waMsg: (document.getElementById("bWaMsg").value || "مرحبا").trim()
+  };
+  localStorage.setItem("brand_config_v1", JSON.stringify(cfg));
+  if (currentUser) {
+    try {
+      await setDoc(doc(db, "owners", currentUser.uid), { brandConfig: cfg }, { merge: true });
+    } catch (e) {}
+  }
+  applyBrandConfig(cfg);
+  alert("تم حفظ بيانات المطور والدعم");
+};
+
+function applyTableParamToCustomer() {
+  const badge = document.getElementById("activeTableBadgeTop");
+  const methodSel = document.getElementById("orderMethod");
+  const tblInput = document.getElementById("tableNumber");
+  if (tableFromUrl) {
+    if (badge) {
+      badge.innerText = `طاولة رقم: ${tableFromUrl}`;
+      badge.classList.remove("hide");
+    }
+    if (methodSel) methodSel.value = "dinein";
+    if (tblInput && !tblInput.value) tblInput.value = tableFromUrl;
+    toggleMethodFields();
+  } else if (badge) {
+    badge.classList.add("hide");
+  }
+}
+
+window.toggleMenu = () => {
+  document.getElementById("sideMenu").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+};
+
+window.showTab = (id) => {
+  ["tab1", "tabOrders", "tabQR", "tab2", "tab3", "tabBrand"].forEach((t) => {
+    const el = document.getElementById(t);
+    if (el) el.classList.add("hide");
+  });
+  const target = document.getElementById(id);
+  if (target) target.classList.remove("hide");
+  ["btnTab1", "btnTabOrders", "btnTabQR", "btnTab2", "btnTab3", "btnTabBrand"].forEach((b) => {
+    const btn = document.getElementById(b);
+    if (btn) btn.classList.remove("active");
+  });
+  const mapBtn = {
+    tab1: "btnTab1",
+    tabOrders: "btnTabOrders",
+    tabQR: "btnTabQR",
+    tab2: "btnTab2",
+    tab3: "btnTab3",
+    tabBrand: "btnTabBrand"
+  }[id];
+  if (mapBtn) document.getElementById(mapBtn).classList.add("active");
+  if (id === "tabOrders") {
+    renderOrdersLog();
+    syncCloudOrders();
+  }
+  if (id === "tabQR") generateTableQR();
+};
+
+window.generateTableQR = () => {
+  const tableVal = (document.getElementById("qrTableNum").value || "1").trim();
+  const captionVal = (document.getElementById("qrCaption").value || "امسح الكود لطلب وجبتك مباشرة").trim();
+  const shopName = document.getElementById("shopNameTop").innerText || "مطعمي الذكي";
+  const ownerId = currentUser ? currentUser.uid : activeOwnerId;
+  const baseUrl = location.origin + location.pathname;
+  const targetUrl = ownerId
+    ? `${baseUrl}?shop=${encodeURIComponent(ownerId)}&table=${encodeURIComponent(tableVal)}`
+    : `${baseUrl}?table=${encodeURIComponent(tableVal)}`;
+
+  latestTableQRUrl = targetUrl;
+  const wrap = document.getElementById("qrCanvasWrap");
+  wrap.innerHTML = "";
+
+  if (typeof QRCode !== "undefined") {
+    new QRCode(wrap, {
+      text: targetUrl,
+      width: 190,
+      height: 190,
+      colorDark: "#111827",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } else {
+    wrap.innerHTML = "<p class='text-xs text-red-600'>تعذر تحميل مكتبة توليد QR، تحقق من الاتصال بالإنترنت.</p>";
+  }
+
+  document.getElementById("qrShopLabel").innerText = shopName;
+  document.getElementById("qrTableTitle").innerText = `طاولة رقم: ${tableVal}`;
+  document.getElementById("qrCaptionText").innerText = captionVal;
+  document.getElementById("qrUrlText").innerText = targetUrl;
+  document.getElementById("qrResultBox").classList.remove("hide");
+};
+
+window.copyTableQRLink = () => {
+  if (!latestTableQRUrl) generateTableQR();
+  navigator.clipboard.writeText(latestTableQRUrl);
+  alert("تم نسخ رابط الطاولة");
+};
+
+window.downloadQRImage = () => {
+  if (!latestTableQRUrl) generateTableQR();
+  const wrap = document.getElementById("qrCanvasWrap");
+  const img = wrap.querySelector("img");
+  const canvas = wrap.querySelector("canvas");
+  let dataUrl = "";
+  if (img && img.src) {
+    dataUrl = img.src;
+  } else if (canvas) {
+    dataUrl = canvas.toDataURL("image/png");
+  }
+  if (!dataUrl) return alert("رمز QR غير جاهز بعد");
+  const tableVal = (document.getElementById("qrTableNum").value || "1").trim();
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = `table-${tableVal}-qr.png`;
+  a.click();
+};
+
+window.printQRCard = () => {
+  if (!latestTableQRUrl) generateTableQR();
+  const printArea = document.getElementById("qrPrintArea");
+  const card = document.getElementById("qrCardContent");
+  if (!printArea || !card) return;
+  printArea.innerHTML = card.outerHTML;
+  printArea.classList.remove("hide");
+  window.print();
+  setTimeout(() => {
+    printArea.classList.add("hide");
+    printArea.innerHTML = "";
+  }, 500);
+};
+
+window.generateBulkQRs = () => {
+  const fromNum = Math.max(1, parseInt(document.getElementById("qrBulkFrom").value, 10) || 1);
+  const toNum = Math.max(fromNum, Math.min(100, parseInt(document.getElementById("qrBulkTo").value, 10) || fromNum));
+  const captionVal = (document.getElementById("qrCaption").value || "امسح الكود لطلب وجبتك مباشرة").trim();
   const shopName = document.getElementById("shopNameTop").innerText || "مطعمي الذكي";
   const ownerId = currentUser ? currentUser.uid : activeOwnerId;
   const baseUrl = location.origin + location.pathname;
@@ -258,7 +980,283 @@ html.dark body {
       colorLight: "#ffffff",
       correctLevel: QRCode.CorrectLevel.M
     });
-  }} catch (e) {
+  }
+
+  document.getElementById("btnPrintBulkQR").classList.remove("hide");
+};
+
+window.printBulkQRs = () => {
+  const grid = document.getElementById("qrBulkGrid");
+  const printArea = document.getElementById("qrPrintArea");
+  if (!grid || !grid.children.length || !printArea) return alert("ولّد دفعة الطاولات أولاً");
+  printArea.innerHTML = grid.innerHTML;
+  printArea.classList.remove("hide");
+  window.print();
+  setTimeout(() => {
+    printArea.classList.add("hide");
+    printArea.innerHTML = "";
+  }, 500);
+};
+
+window.openPreviewCustomer = async () => {
+  if (!currentUser) return;
+  document.getElementById("ownerScreen").classList.add("hide");
+  document.getElementById("heroBox").classList.remove("hide");
+  await showCustomer(currentUser.uid);
+};
+
+window.openMapPicker = () => {
+  document.getElementById("mapModal").classList.add("show");
+  setTimeout(() => {
+    if (!mapObj) {
+      mapObj = L.map("mapPicker").setView([36.586, 37.047], 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(mapObj);
+      mapObj.on("click", (e) => {
+        pickedLat = e.latlng.lat;
+        pickedLng = e.latlng.lng;
+        if (mapMarker) mapObj.removeLayer(mapMarker);
+        mapMarker = L.marker([pickedLat, pickedLng]).addTo(mapObj);
+        document.getElementById("pickedLoc").innerText = `الإحداثيات المحددة: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
+      });
+    }
+    mapObj.invalidateSize();
+  }, 180);
+};
+
+window.closeMap = () => {
+  document.getElementById("mapModal").classList.remove("show");
+};
+
+window.confirmLocation = () => {
+  if (!pickedLat || !pickedLng) {
+    alert("يرجى النقر على الخريطة أولاً لاختيار الموقع");
+    return;
+  }
+  const link = `https://www.google.com/maps?q=${pickedLat},${pickedLng}`;
+  document.getElementById("sLocation").value = link;
+  document.getElementById("locStatus").innerText = "تم تحديد الموقع — اضغط حفظ إعدادات الموقع والطلب لتثبيته.";
+  closeMap();
+};
+
+function applyServiceModeUI(mode) {
+  serviceMode = mode || "pickup_only";
+  const badgeTop = document.getElementById("serviceBadgeTop");
+  const modePill = document.getElementById("heroModePill");
+  const heroTitle = document.getElementById("heroTitle");
+  const deliveryOpt = document.getElementById("optDelivery");
+  const orderMethodSel = document.getElementById("orderMethod");
+
+  const shopName = document.getElementById("shopNameTop").innerText || "مطعمي الذكي";
+
+  if (serviceMode === "pickup_only") {
+    badgeTop.innerText = "استلام من المطعم فقط";
+    modePill.innerText = "🏪 استلام مباشر من الفرع";
+    heroTitle.innerHTML = `${escapeHtml(shopName)}<br>اطلب مسبقاً واستلم وجبتك جاهزة`;
+    if (deliveryOpt) deliveryOpt.classList.add("hide");
+    if (orderMethodSel && orderMethodSel.value === "delivery") orderMethodSel.value = "pickup";
+  } else if (serviceMode === "pickup_and_dinein") {
+    badgeTop.innerText = "استلام وصالة فقط";
+    modePill.innerText = "🍽️ استلام أو طلب داخل الصالة";
+    heroTitle.innerHTML = `${escapeHtml(shopName)}<br>استلم طلبك أو اطلب من طاولتك`;
+    if (deliveryOpt) deliveryOpt.classList.add("hide");
+    if (orderMethodSel && orderMethodSel.value === "delivery") orderMethodSel.value = "pickup";
+  } else {
+    badgeTop.innerText = "توصيل واستلام";
+    modePill.innerText = "🛵 توصيل واستلام متاح";
+    heroTitle.innerHTML = `${escapeHtml(shopName)}<br>اطلب الآن وسيصلك طازجاً`;
+    if (deliveryOpt) deliveryOpt.classList.remove("hide");
+  }
+  toggleMethodFields();
+}
+
+window.toggleMethodFields = () => {
+  const m = document.getElementById("orderMethod").value;
+  const tbl = document.getElementById("tableNumber");
+  const addr = document.getElementById("deliveryAddress");
+  tbl.classList.toggle("hide", m !== "dinein");
+  addr.classList.toggle("hide", m !== "delivery");
+};
+
+function applySettings(s) {
+  if (!s) return;
+  if (s.brandConfig) {
+    applyBrandConfig(s.brandConfig);
+  }
+  if (s.name) {
+    document.getElementById("shopNameTop").innerText = s.name;
+    document.title = `${s.name} - قائمة الطعام`;
+  }
+  if (s.desc) {
+    document.getElementById("shopDescTop").innerText = s.desc;
+  }
+  if (s.currency) {
+    currencyLabel = s.currency.trim() || "ل.س";
+    document.querySelectorAll(".curLabel").forEach((el) => {
+      el.innerText = currencyLabel;
+    });
+  }
+  if (s.hours) {
+    const hEl = document.getElementById("hoursInfoCustomer");
+    if (hEl) {
+      hEl.innerText = `🕒 ${s.hours}`;
+      hEl.classList.remove("hidden");
+    }
+  }
+  if ("logo" in s) {
+    const l = document.getElementById("shopLogo");
+    const em = document.getElementById("shopLogoEmoji");
+    if (s.logo) {
+      l.src = s.logo;
+      l.classList.remove("hide");
+      em.classList.add("hide");
+    } else {
+      l.classList.add("hide");
+      l.removeAttribute("src");
+      em.classList.remove("hide");
+    }
+  }
+  if (s.bg) {
+    document.body.style.setProperty("--bgImg", `url('${s.bg}')`);
+  }
+  if (s.color) {
+    selectedColor = s.color;
+    document.documentElement.style.setProperty("--main", s.color);
+    const c = document.getElementById("sColor");
+    if (c) c.value = s.color;
+  }
+  if (s.phone) {
+    const b = document.getElementById("callBtn");
+    b.href = "tel:" + s.phone;
+    b.classList.remove("hide");
+  }
+  if (s.location) {
+    const b = document.getElementById("locationBtn");
+    b.href = s.location;
+    b.classList.remove("hide");
+  }
+  if (s.whatsapp) {
+    ownerWhatsapp = s.whatsapp.replace(/[^0-9]/g, "");
+  }
+  applyServiceModeUI(s.serviceMode || "pickup_only");
+}
+
+window.pickColor = (c) => {
+  selectedColor = c;
+  document.documentElement.style.setProperty("--main", c);
+  const inp = document.getElementById("sColor");
+  if (inp) inp.value = c;
+};
+
+function resizeImage(dataUrl, max = 600, quality = 0.82) {
+  return new Promise((res) => {
+    const img = new Image();
+    img.onload = () => {
+      const ratio = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * ratio));
+      c.height = Math.max(1, Math.round(img.height * ratio));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = () => res(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+window.handleLogoSelect = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = async (ev) => {
+    selectedLogo = await resizeImage(ev.target.result, 256, 0.86);
+    const p = document.getElementById("sLogoPreview");
+    p.src = selectedLogo;
+    p.classList.remove("hide");
+  };
+  r.readAsDataURL(f);
+};
+
+window.handleBgSelect = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = async (ev) => {
+    selectedBg = await resizeImage(ev.target.result, 1200, 0.78);
+    const p = document.getElementById("sBgPreview");
+    p.src = selectedBg;
+    p.classList.remove("hide");
+  };
+  r.readAsDataURL(f);
+};
+
+window.handleImageSelect = (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    selectedImageBase64 = await resizeImage(e.target.result, 700, 0.82);
+    const prev = document.getElementById("pImagePreview");
+    prev.src = selectedImageBase64;
+    prev.classList.remove("hide");
+  };
+  reader.readAsDataURL(file);
+};
+
+window.detectLocation = () => {
+  const st = document.getElementById("locStatus");
+  st.innerText = "جارٍ تحديد الموقع...";
+  if (!navigator.geolocation) {
+    st.innerText = "المتصفح لا يدعم تحديد الموقع، استخدم الخريطة.";
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const link = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+      document.getElementById("sLocation").value = link;
+      st.innerText = "تم تحديد الموقع — اضغط حفظ إعدادات الموقع والطلب.";
+    },
+    () => {
+      st.innerText = "تعذر الوصول للموقع تلقائياً، افتح الخريطة واختر يدوياً.";
+    }
+  );
+};
+
+window.saveSettings = async () => {
+  if (!currentUser) return;
+  const data = {
+    name: document.getElementById("sName").value.trim(),
+    desc: document.getElementById("sDesc").value.trim(),
+    currency: document.getElementById("sCurrency").value.trim() || "ل.س",
+    hours: document.getElementById("sHours").value.trim(),
+    serviceMode: document.getElementById("sServiceMode").value,
+    phone: document.getElementById("sPhone").value.trim(),
+    location: document.getElementById("sLocation").value.trim(),
+    whatsapp: document.getElementById("whatsappNum").value.trim(),
+    color: document.getElementById("sColor").value,
+    email: currentUser.email || ""
+  };
+  if (selectedLogo) data.logo = selectedLogo;
+  if (selectedBg) data.bg = selectedBg;
+  await setDoc(doc(db, "owners", currentUser.uid), data, { merge: true });
+  applySettings(data);
+  alert("تم حفظ الإعدادات بنجاح");
+};
+
+window.doLogin = async () => {
+  try {
+    await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
+  } catch (e) {
+    authMsg.innerText = "تعذر تسجيل الدخول: " + e.message;
+  }
+};
+
+window.doRegister = async () => {
+  try {
+    await createUserWithEmailAndPassword(auth, email.value.trim(), password.value);
+    alert("تم إنشاء الحساب بنجاح");
+  } catch (e) {
     authMsg.innerText = "تعذر إنشاء الحساب: " + e.message;
   }
 };
@@ -294,7 +1292,495 @@ document.addEventListener("click", (e) => {
   if (m && !m.classList.contains("hide") && !e.target.closest("#logoWrap")) {
     m.classList.add("hide");
   }
-});localStorage.setItem(`orders_seen_count_${ownerId}`, String(cloudList.length));
+});
+
+window.quickChangeLogo = (e) => {
+  const f = e.target.files[0];
+  if (!f || !canEditLogo()) return;
+  const r = new FileReader();
+  r.onload = async (ev) => {
+    try {
+      const data = await resizeImage(ev.target.result, 256, 0.86);
+      await setDoc(doc(db, "owners", currentUser.uid), { logo: data, email: currentUser.email }, { merge: true });
+      selectedLogo = data;
+      applySettings({ logo: data });
+      const p = document.getElementById("sLogoPreview");
+      p.src = data;
+      p.classList.remove("hide");
+      alert("تم تحديث الشعار");
+    } catch (err) {
+      alert("تعذر تحديث الشعار: " + err.message);
+    }
+    e.target.value = "";
+  };
+  r.readAsDataURL(f);
+};
+
+window.removeLogo = async () => {
+  if (!canEditLogo()) return;
+  if (!confirm("هل تريد إزالة شعار المطعم؟")) return;
+  await setDoc(doc(db, "owners", currentUser.uid), { logo: "" }, { merge: true });
+  selectedLogo = "";
+  applySettings({ logo: "" });
+  const p = document.getElementById("sLogoPreview");
+  p.classList.add("hide");
+  p.removeAttribute("src");
+};
+
+window.logout = async () => {
+  await signOut(auth);
+  location.reload();
+};
+
+window.toggleCart = () => {
+  document.getElementById("cartDetails").classList.toggle("hide");
+};
+
+window.quickFilter = (cat) => {
+  document.getElementById("search").value = "";
+  document.querySelectorAll("#categoryBar .cat-pill").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.cat === cat);
+  });
+  window._activeCategory = cat;
+  renderCustomer();
+};
+
+onAuthStateChanged(auth, async (user) => {
+  const savedBrand = JSON.parse(localStorage.getItem("brand_config_v1") || "null");
+  if (savedBrand) applyBrandConfig(savedBrand);
+
+  currentUser = user;
+  refreshLogoMenu();
+  if (!user) return;
+
+  document.getElementById("loginScreen").classList.add("hide");
+  document.getElementById("menuBtn").classList.remove("hide");
+  document.getElementById("userEmail").innerText = user.email || "ضيف";
+
+  if (activeOwnerId) {
+    const s = await getDoc(doc(db, "owners", activeOwnerId));
+    if (s.exists()) applySettings(s.data());
+    await showCustomer(activeOwnerId);
+    return;
+  }
+
+  if (isOwner(user.email)) {
+    activeOwnerId = user.uid;
+    document.getElementById("heroBox").classList.add("hide");
+    document.getElementById("ownerScreen").classList.remove("hide");
+    const baseUrl = location.origin + location.pathname;
+    document.getElementById("shopLink").value = `${baseUrl}?shop=${user.uid}`;
+    await loadOwnerProducts();
+    const s = await getDoc(doc(db, "owners", user.uid));
+    if (s.exists()) {
+      const d = s.data();
+      applySettings(d);
+      document.getElementById("sName").value = d.name || "";
+      document.getElementById("sDesc").value = d.desc || "";
+      document.getElementById("sCurrency").value = d.currency || "ل.س";
+      document.getElementById("sHours").value = d.hours || "";
+      document.getElementById("sServiceMode").value = d.serviceMode || "pickup_only";
+      document.getElementById("sPhone").value = d.phone || "";
+      document.getElementById("sLocation").value = d.location || "";
+      document.getElementById("whatsappNum").value = d.whatsapp || "";
+      if (d.brandConfig) {
+        document.getElementById("bDevName").value = d.brandConfig.devName || "المهندس عمر";
+        document.getElementById("bWaPhone").value = d.brandConfig.waPhone || "963959219308";
+        document.getElementById("bWaMsg").value = d.brandConfig.waMsg || "مرحبا، أرغب بالتواصل بخصوص نظام المطاعم";
+      }
+      if (d.logo) {
+        selectedLogo = d.logo;
+        const p = document.getElementById("sLogoPreview");
+        p.src = d.logo;
+        p.classList.remove("hide");
+      }
+      if (d.bg) {
+        selectedBg = d.bg;
+        const p = document.getElementById("sBgPreview");
+        p.src = d.bg;
+        p.classList.remove("hide");
+      }
+      applyServiceModeUI(d.serviceMode || "pickup_only");
+    }
+  } else {
+    const ownersSnap = await getDocs(collection(db, "owners"));
+    if (!ownersSnap.empty) {
+      activeOwnerId = ownersSnap.docs[0].id;
+      applySettings(ownersSnap.docs[0].data());
+      await showCustomer(activeOwnerId);
+    } else {
+      await showCustomer(user.uid);
+    }
+  }
+});
+
+async function loadOwnerProducts() {
+  const q = query(collection(db, "products"), where("ownerId", "==", currentUser.uid));
+  const snap = await getDocs(q);
+  allProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  renderOwner();
+}
+
+function parseAddons(rawStr) {
+  if (!rawStr) return [];
+  return rawStr.split("،").join(",").split(",").map((part) => {
+    const clean = part.trim();
+    if (!clean) return null;
+    const match = clean.match(/(.+?)\s*\+\s*([0-9]+(?:\.[0-9]+)?)/);
+    if (match) {
+      return { name: match[1].trim(), extraPrice: Number(match[2]) || 0 };
+    }
+    return { name: clean, extraPrice: 0 };
+  }).filter(Boolean);
+}
+
+function renderOwner() {
+  const box = document.getElementById("ownerProducts");
+  box.innerHTML = allProducts.map((p) => `
+    <div class="surface-card p-3.5 rounded-[20px] flex gap-3 food-card">
+      <img src="${escapeHtml(p.image || "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300")}" alt="${escapeHtml(p.name)}" class="w-20 h-20 object-cover rounded-2xl shrink-0">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <b class="text-sm truncate">${escapeHtml(p.name)}</b>
+          <span class="font-black text-xs shrink-0">${Number(p.price)} ${escapeHtml(currencyLabel)}</span>
+        </div>
+        <span class="inline-block text-[11px] bg-gray-100 px-2 py-0.5 rounded-full mt-0.5">${escapeHtml(p.category || "عام")}</span>
+        <p class="text-xs text-gray-500 mt-1 truncate">${escapeHtml(p.desc || "")}</p>
+        <div class="flex items-center justify-between mt-1.5">
+          <span class="text-xs font-bold ${p.available ? "text-green-600" : "text-red-600"}">${p.available ? "متوفر ✅" : "غير متوفر ❌"}</span>
+          <div class="space-x-2 space-x-reverse">
+            <button type="button" onclick="editProduct('${p.id}')" class="text-blue-600 text-xs font-extrabold">تعديل</button>
+            <button type="button" onclick="delProduct('${p.id}')" class="text-red-600 text-xs font-extrabold">حذف</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join("") || "<p class='text-white text-sm'>لم تُضف أي أصناف بعد.</p>";
+}
+
+window.resetProductForm = () => {
+  document.getElementById("editId").value = "";
+  pName.value = "";
+  pPrice.value = "";
+  pAddons.value = "";
+  pDesc.value = "";
+  pAvailable.value = "true";
+  selectedImageBase64 = "";
+  pImageFile.value = "";
+  pImagePreview.classList.add("hide");
+};
+
+window.copyLink = () => {
+  navigator.clipboard.writeText(document.getElementById("shopLink").value);
+  alert("تم نسخ رابط المطعم");
+};
+
+window.saveProduct = async () => {
+  const nameVal = pName.value.trim();
+  const priceVal = Number(pPrice.value);
+  if (!nameVal || isNaN(priceVal) || priceVal < 0) {
+    return alert("يرجى إدخال اسم الصنف وسعر صحيح");
+  }
+  const data = {
+    ownerId: currentUser.uid,
+    name: nameVal,
+    price: priceVal,
+    category: pCategory.value,
+    addonsRaw: pAddons.value.trim(),
+    desc: pDesc.value.trim(),
+    available: pAvailable.value === "true",
+    updatedAt: Date.now()
+  };
+  if (selectedImageBase64) data.image = selectedImageBase64;
+
+  const id = document.getElementById("editId").value;
+  if (id) {
+    await updateDoc(doc(db, "products", id), data);
+  } else {
+    data.createdAt = Date.now();
+    await addDoc(collection(db, "products"), data);
+  }
+  resetProductForm();
+  await loadOwnerProducts();
+  alert("تم حفظ الصنف");
+};
+
+window.editProduct = (id) => {
+  const p = allProducts.find((x) => x.id === id);
+  if (!p) return;
+  document.getElementById("editId").value = id;
+  pName.value = p.name || "";
+  pPrice.value = p.price ?? "";
+  pCategory.value = p.category || "برغر";
+  pAddons.value = p.addonsRaw || "";
+  pDesc.value = p.desc || "";
+  pAvailable.value = String(Boolean(p.available));
+  selectedImageBase64 = p.image || "";
+  if (selectedImageBase64) {
+    pImagePreview.src = selectedImageBase64;
+    pImagePreview.classList.remove("hide");
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+window.delProduct = async (id) => {
+  if (!confirm("هل أنت متأكد من حذف هذا الصنف؟")) return;
+  await deleteDoc(doc(db, "products", id));
+  await loadOwnerProducts();
+};
+
+async function showCustomer(ownerId) {
+  document.getElementById("customerScreen").classList.remove("hide");
+  document.getElementById("cartBar").classList.remove("hide");
+  if (ownerId) {
+    const s = await getDoc(doc(db, "owners", ownerId));
+    if (s.exists()) {
+      applySettings(s.data());
+    }
+    const q = query(collection(db, "products"), where("ownerId", "==", ownerId));
+    const snap = await getDocs(q);
+    allProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  }
+  applyTableParamToCustomer();
+  renderCustomer();
+}
+
+window.renderCustomer = () => {
+  const qText = document.getElementById("search").value.trim().toLowerCase();
+  const fAvail = document.getElementById("filterAvail").value;
+  const activeCat = window._activeCategory || "";
+
+  const list = allProducts.filter((p) => {
+    const matchText = !qText ||
+      String(p.name || "").toLowerCase().includes(qText) ||
+      String(p.desc || "").toLowerCase().includes(qText) ||
+      String(p.category || "").toLowerCase().includes(qText);
+    const matchCat = !activeCat || String(p.category || "").includes(activeCat);
+    const matchAvail = fAvail === "all" || String(Boolean(p.available)) === fAvail;
+    return matchText && matchCat && matchAvail;
+  });
+
+  document.getElementById("customerProducts").innerHTML = list.map((p) => {
+    const addons = parseAddons(p.addonsRaw);
+    const addonsHtml = addons.length
+      ? `<div class="mt-2.5 space-y-1 bg-gray-50 p-2 rounded-xl border border-gray-100">
+           <span class="block text-[11px] font-bold text-gray-600">إضافات متاحة:</span>
+           ${addons.map((a) => `
+             <label class="flex items-center justify-between text-xs cursor-pointer">
+               <span class="flex items-center gap-1.5">
+                 <input type="checkbox" class="addon-chk rounded" data-prod="${p.id}" data-addon-name="${escapeHtml(a.name)}" data-addon-price="${a.extraPrice}">
+                 <span>${escapeHtml(a.name)}</span>
+               </span>
+               <span class="font-bold text-orange-700">${a.extraPrice > 0 ? `+${a.extraPrice} ${escapeHtml(currencyLabel)}` : "مجاناً"}</span>
+             </label>
+           `).join("")}
+         </div>`
+      : "";
+
+    const itemNoteHtml = p.available
+      ? `<input type="text" id="item-note-${p.id}" placeholder="ملاحظة خاصة بالصنف (اختياري)" class="mt-2 w-full border px-2.5 py-1.5 rounded-xl text-xs bg-gray-50">`
+      : "";
+
+    const disabledAttr = !p.available ? "disabled" : "";
+    return `
+      <div class="surface-card rounded-[22px] overflow-hidden food-card flex flex-col ${!p.available ? "opacity-65" : ""}">
+        <div class="relative">
+          <img src="${escapeHtml(p.image || "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600")}" alt="${escapeHtml(p.name)}" class="w-full h-48 object-cover">
+          <span class="absolute top-3 right-3 bg-white/95 text-gray-900 px-2.5 py-1 rounded-full text-xs font-extrabold shadow">${p.available ? "متوفر ✅" : "غير متوفر ❌"}</span>
+          <span class="absolute bottom-3 left-3 bg-gray-950/85 text-white px-3 py-1 rounded-full text-sm font-black">${Number(p.price)} ${escapeHtml(currencyLabel)}</span>
+        </div>
+        <div class="p-4 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-base">${escapeHtml(p.name)}</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-bold">${escapeHtml(p.category || "منيو")}</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">${escapeHtml(p.desc || "طعم مميز محضّر بعناية")}</p>
+            ${addonsHtml}
+            ${itemNoteHtml}
+          </div>
+          <div class="flex justify-between items-center mt-4 pt-2 border-t border-gray-100">
+            <div class="flex gap-2 items-center bg-gray-100 rounded-full p-1">
+              <button type="button" onclick="changeQty('${p.id}', -1)" class="bg-white text-gray-900 w-7 h-7 rounded-full font-black text-sm shadow">-</button>
+              <span id="qty-${p.id}" class="font-extrabold text-xs w-5 text-center">${getTotalQtyForProduct(p.id)}</span>
+              <button type="button" onclick="addConfiguredProduct('${p.id}', 1)" ${disabledAttr} class="btn-main text-white w-7 h-7 rounded-full font-black text-sm disabled:opacity-40">+</button>
+            </div>
+            <button type="button" onclick="addConfiguredProduct('${p.id}', 1)" ${disabledAttr} class="btn-main text-white px-4 py-2 rounded-full font-extrabold text-xs disabled:opacity-40">إضافة للسلة 🛒</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("") || "<p class='text-center text-white font-bold col-span-full py-6'>لا توجد أصناف مطابقة للبحث حالياً.</p>";
+
+  renderCart();
+}
+
+function getSelectedAddonsForProduct(prodId) {
+  const boxes = document.querySelectorAll(`.addon-chk[data-prod="${prodId}"]:checked`);
+  return Array.from(boxes).map((b) => ({
+    name: b.dataset.addonName,
+    extraPrice: Number(b.dataset.addonPrice) || 0
+  }));
+}
+
+function getTotalQtyForProduct(prodId) {
+  return Object.values(cart)
+    .filter((item) => item.productId === prodId)
+    .reduce((sum, item) => sum + item.qty, 0);
+}
+
+window.addConfiguredProduct = (prodId, delta) => {
+  const prod = allProducts.find((x) => x.id === prodId);
+  if (!prod || !prod.available) return;
+  const addons = getSelectedAddonsForProduct(prodId);
+  const noteInput = document.getElementById(`item-note-${prodId}`);
+  const itemNote = noteInput ? noteInput.value.trim() : "";
+  const addonKey = addons.map((a) => a.name).sort().join("|") || "base";
+  const key = `${prodId}__${addonKey}__${encodeURIComponent(itemNote)}`;
+  const unitPrice = Number(prod.price) + addons.reduce((s, a) => s + a.extraPrice, 0);
+
+  if (!cart[key]) {
+    cart[key] = {
+      key,
+      productId: prod.id,
+      name: prod.name,
+      addons,
+      note: itemNote,
+      unitPrice,
+      qty: 0
+    };
+  }
+  cart[key].qty = Math.max(0, cart[key].qty + delta);
+  if (cart[key].qty === 0) delete cart[key];
+
+  document.querySelectorAll(`.addon-chk[data-prod="${prodId}"]:checked`).forEach((b) => {
+    b.checked = false;
+  });
+  if (noteInput) noteInput.value = "";
+
+  const qtyEl = document.getElementById("qty-" + prodId);
+  if (qtyEl) qtyEl.innerText = getTotalQtyForProduct(prodId);
+  renderCart();
+};
+
+window.changeQty = (prodId, delta) => {
+  if (delta < 0) {
+    const entries = Object.values(cart).filter((i) => i.productId === prodId);
+    if (!entries.length) return;
+    const last = entries[entries.length - 1];
+    last.qty -= 1;
+    if (last.qty <= 0) delete cart[last.key];
+    const qtyEl = document.getElementById("qty-" + prodId);
+    if (qtyEl) qtyEl.innerText = getTotalQtyForProduct(prodId);
+    renderCart();
+  } else {
+    window.addConfiguredProduct(prodId, 1);
+  }
+};
+
+window.changeCartItemQty = (key, delta) => {
+  const item = cart[key];
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) delete cart[key];
+  const qtyEl = document.getElementById("qty-" + item.productId);
+  if (qtyEl) qtyEl.innerText = getTotalQtyForProduct(item.productId);
+  renderCart();
+};
+
+function renderCart() {
+  const items = Object.values(cart);
+  let total = 0;
+  let count = 0;
+  let html = "";
+
+  for (const item of items) {
+    const sub = item.unitPrice * item.qty;
+    total += sub;
+    count += item.qty;
+    const addonTxt = item.addons.length ? `<div class="text-[11px] text-orange-700">+ ${item.addons.map((a) => escapeHtml(a.name)).join("، ")}</div>` : "";
+    const noteTxt = item.note ? `<div class="text-[11px] text-blue-700">ملاحظة: ${escapeHtml(item.note)}</div>` : "";
+    html += `
+      <div class="flex items-center justify-between gap-2 py-2 border-b border-gray-100">
+        <div class="min-w-0">
+          <div class="font-bold text-xs truncate">${escapeHtml(item.name)}</div>
+          ${addonTxt}
+          ${noteTxt}
+          <div class="text-[11px] text-gray-500">${sub} ${escapeHtml(currencyLabel)}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="changeCartItemQty('${item.key}', -1)" class="bg-gray-100 w-6 h-6 rounded-full font-bold text-xs">-</button>
+          <span class="font-bold text-xs w-4 text-center">${item.qty}</span>
+          <button type="button" onclick="changeCartItemQty('${item.key}', 1)" class="bg-gray-100 w-6 h-6 rounded-full font-bold text-xs">+</button>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById("cartItems").innerHTML = html || "<p class='text-gray-400 text-xs text-center py-3'>السلة فارغة حالياً</p>";
+  document.getElementById("cartTotal").innerText = total;
+  document.getElementById("cartTotalTop").innerText = total;
+  document.getElementById("cartCount").innerText = count;
+}
+
+function saveOrderLocally(summaryObj) {
+  const key = `orders_${activeOwnerId || "default"}`;
+  const existing = JSON.parse(localStorage.getItem(key) || "[]");
+  existing.unshift(summaryObj);
+  localStorage.setItem(key, JSON.stringify(existing.slice(0, 80)));
+}
+
+async function saveOrderToCloud(summaryObj) {
+  const ownerId = activeOwnerId || (currentUser ? currentUser.uid : "");
+  if (!ownerId) return;
+  try {
+    await addDoc(collection(db, "orders"), {
+      ...summaryObj,
+      ownerId,
+      createdAt: Date.now()
+    });
+  } catch (e) {}
+}
+
+function renderOrdersCards(list) {
+  const box = document.getElementById("ordersList");
+  if (!box) return;
+  if (!list.length) {
+    box.innerHTML = "<p class='text-gray-500 text-xs'>لا توجد طلبات مسجلة في السجل بعد.</p>";
+    return;
+  }
+  box.innerHTML = list.map((o) => `
+    <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
+      <div class="flex justify-between font-bold text-xs">
+        <span>${escapeHtml(o.methodLabel)}</span>
+        <span>${o.total} ${escapeHtml(currencyLabel)}</span>
+      </div>
+      <p class="text-[11px] text-gray-500 mt-1">${escapeHtml(o.time)} — ${escapeHtml(o.itemsSummary)}</p>
+    </div>
+  `).join("");
+}
+
+function renderOrdersLog() {
+  const key = `orders_${activeOwnerId || "default"}`;
+  const list = JSON.parse(localStorage.getItem(key) || "[]");
+  renderOrdersCards(list);
+}
+
+window.syncCloudOrders = async () => {
+  const ownerId = activeOwnerId || (currentUser ? currentUser.uid : "");
+  if (!ownerId) return renderOrdersLog();
+  try {
+    const q = query(collection(db, "orders"), where("ownerId", "==", ownerId));
+    const snap = await getDocs(q);
+    const cloudList = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (cloudList.length) {
+      const prevCount = Number(localStorage.getItem(`orders_seen_count_${ownerId}`) || "0");
+      if (cloudList.length > prevCount) {
+        playOrderAlertSound();
+      }
+      localStorage.setItem(`orders_seen_count_${ownerId}`, String(cloudList.length));
       localStorage.setItem(`orders_${ownerId}`, JSON.stringify(cloudList.slice(0, 80)));
       renderOrdersCards(cloudList);
     } else {
@@ -381,4 +1867,4 @@ if (activeOwnerId && !currentUser) {
 }
 </script>
 </body>
-  </html>
+</html>
