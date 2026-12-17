@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نظام المطاعم الذكي - قائمة وإدارة الطلبات</title>
+<title>الوسام برو POS — نظام إدارة المطاعم والمنيو الذكي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -293,6 +293,74 @@ html.dark .logo-item:hover {
     padding: 20px;
   }
 }
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.st-new { background: #fef3c7; color: #92400e; }
+.st-prep { background: #dbeafe; color: #1e40af; }
+.st-ready { background: #d1fae5; color: #065f46; }
+.st-done { background: #e5e7eb; color: #1f2937; }
+.st-cancel { background: #fee2e2; color: #991b1b; }
+.kpi-card {
+  background: rgba(255,255,255,0.94);
+  border-radius: 18px;
+  padding: 14px;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+}
+html.dark .kpi-card {
+  background: rgba(31,41,55,0.95);
+  border-color: rgba(255,255,255,0.1);
+}
+.variant-chip {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font-weight: 700;
+  cursor: pointer;
+}
+.variant-chip.active {
+  background: var(--main);
+  color: #fff;
+  border-color: var(--main);
+}
+html.dark .variant-chip {
+  background: #374151;
+  border-color: rgba(255,255,255,0.14);
+  color: #f9fafb;
+}
+html.dark .variant-chip.active {
+  background: var(--main);
+  color: #fff;
+}
+#posModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+#posModal.show {
+  display: flex;
+}
+@media print {
+  .pos-receipt-print #qrPrintArea {
+    display: block !important;
+  }
+}
+
 </style>
 </head>
 <body class="min-h-screen pb-36">
@@ -303,8 +371,10 @@ html.dark .logo-item:hover {
     <b class="text-lg font-extrabold">إدارة المطعم ☰</b>
     <button type="button" onclick="toggleMenu()" class="bg-gray-100 w-8 h-8 rounded-full font-bold">✕</button>
   </div>
-  <button type="button" id="btnTab1" onclick="showTab('tab1'); toggleMenu()" class="side-btn active">🍽️ الأصناف والمنيو</button>
-  <button type="button" id="btnTabOrders" onclick="showTab('tabOrders'); toggleMenu()" class="side-btn">📋 سجل الطلبات</button>
+  <button type="button" id="btnTabPOS" onclick="showTab('tabPOS'); toggleMenu()" class="side-btn active">🧾 الكاشير السريع (POS)</button>
+  <button type="button" id="btnTabKitchen" onclick="showTab('tabKitchen'); toggleMenu()" class="side-btn">👨‍🍳 شاشة المطبخ والطلبات</button>
+  <button type="button" id="btnTab1" onclick="showTab('tab1'); toggleMenu()" class="side-btn">🍽️ الأصناف والمنيو</button>
+  <button type="button" id="btnTabTables" onclick="showTab('tabTables'); toggleMenu()" class="side-btn">🪑 الطاولات والصالة</button>
   <button type="button" id="btnTabQR" onclick="showTab('tabQR'); toggleMenu()" class="side-btn">🔳 QR الطاولات</button>
   <button type="button" id="btnTab2" onclick="showTab('tab2'); toggleMenu()" class="side-btn">🎨 الهوية والألوان</button>
   <button type="button" id="btnTab3" onclick="showTab('tab3'); toggleMenu()" class="side-btn">📍 الموقع والطلب</button>
@@ -410,6 +480,133 @@ html.dark .logo-item:hover {
       </div>
 
       <!-- تبويب 1: إدارة الأصناف -->
+      
+      <!-- تبويب الكاشير السريع POS -->
+      <div id="tabPOS" class="space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="kpi-card">
+            <div class="text-[11px] text-gray-500 font-bold">مبيعات اليوم</div>
+            <div id="kpiSalesToday" class="text-lg font-black mt-1 text-orange-600">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="text-[11px] text-gray-500 font-bold">عدد الطلبات</div>
+            <div id="kpiOrdersCount" class="text-lg font-black mt-1">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="text-[11px] text-gray-500 font-bold">قيد التحضير</div>
+            <div id="kpiPrepCount" class="text-lg font-black mt-1 text-blue-600">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="text-[11px] text-gray-500 font-bold">طاولات مشغولة</div>
+            <div id="kpiBusyTables" class="text-lg font-black mt-1 text-emerald-600">0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 owner-box p-4 rounded-[22px] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base">⚡ نقطة البيع السريعة (POS)</h3>
+              <input id="posSearch" oninput="renderPosMenu()" placeholder="ابحث سريعاً عن صنف..." class="border px-3 py-1.5 rounded-xl text-xs bg-gray-50 w-full sm:w-52">
+            </div>
+            <div id="posCategoryChips" class="flex gap-1.5 flex-wrap">
+              <button type="button" onclick="setPosCat('')" class="variant-chip active" data-pcat="">الكل</button>
+              <button type="button" onclick="setPosCat('برغر')" class="variant-chip" data-pcat="برغر">🍔 برغر</button>
+              <button type="button" onclick="setPosCat('شاورما')" class="variant-chip" data-pcat="شاورما">🌯 شاورما</button>
+              <button type="button" onclick="setPosCat('فروج')" class="variant-chip" data-pcat="فروج">🍗 فروج</button>
+              <button type="button" onclick="setPosCat('بيتزا')" class="variant-chip" data-pcat="بيتزا">🍕 بيتزا</button>
+              <button type="button" onclick="setPosCat('عصير')" class="variant-chip" data-pcat="عصير">🥤 عصير</button>
+              <button type="button" onclick="setPosCat('مقبلات')" class="variant-chip" data-pcat="مقبلات">🍟 مقبلات</button>
+              <button type="button" onclick="setPosCat('حلويات')" class="variant-chip" data-pcat="حلويات">🍰 حلويات</button>
+            </div>
+            <div id="posMenuGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[430px] overflow-y-auto pr-0.5"></div>
+          </div>
+
+          <div class="lg:col-span-5 owner-box p-4 rounded-[22px] flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-base">🧾 تذكرة الطلب الحالية</h3>
+                <button type="button" onclick="clearPosTicket()" class="text-xs font-bold text-red-600 underline">تفريغ</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 mb-2.5">
+                <select id="posOrderType" onchange="togglePosTableInput()" class="border p-2 rounded-xl text-xs font-bold bg-gray-50">
+                  <option value="dinein">🍽️ داخل الصالة</option>
+                  <option value="pickup">🏪 استلام سريع</option>
+                  <option value="delivery">🛵 توصيل</option>
+                </select>
+                <input id="posTableNo" placeholder="رقم الطاولة (مثال: 3)" class="border p-2 rounded-xl text-xs bg-gray-50">
+              </div>
+              <input id="posCustomerNote" placeholder="ملاحظة للمطبخ أو الكابتن..." class="w-full border p-2 rounded-xl text-xs bg-gray-50 mb-2.5">
+              <div id="posTicketItems" class="space-y-2 max-h-[230px] overflow-y-auto text-xs"></div>
+            </div>
+
+            <div class="pt-3 border-t border-gray-200 space-y-2.5">
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <label class="flex items-center justify-between bg-gray-50 px-2.5 py-1.5 rounded-xl border">
+                  <span>خصم (%)</span>
+                  <input id="posDiscountPct" type="number" min="0" max="100" value="0" oninput="renderPosTicket()" class="w-14 text-center font-bold bg-transparent">
+                </label>
+                <label class="flex items-center justify-between bg-gray-50 px-2.5 py-1.5 rounded-xl border">
+                  <span>الدفع</span>
+                  <select id="posPayMethod" class="font-bold bg-transparent">
+                    <option value="نقدي">💵 نقدي</option>
+                    <option value="بطاقة / إلكتروني">💳 بطاقة</option>
+                  </select>
+                </label>
+              </div>
+              <div class="flex justify-between items-center font-black text-base">
+                <span>الإجمالي المستحق:</span>
+                <span><span id="posGrandTotal">0</span> <span class="curLabel">ل.س</span></span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="submitPosOrder(false)" class="bg-gray-900 text-white p-3 rounded-xl font-extrabold text-xs">🖨️ إصدار فاتورة وحفظ</button>
+                <button type="button" onclick="submitPosOrder(true)" class="btn-main text-white p-3 rounded-xl font-extrabold text-xs">🍳 إرسال للمطبخ + واتساب</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب شاشة المطبخ وإدارة الطلبات -->
+      <div id="tabKitchen" class="hide space-y-4">
+        <div class="owner-box p-5 rounded-[22px] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base">👨‍🍳 شاشة متابعة الطلبات والمطبخ (KDS)</h3>
+              <p class="text-xs text-gray-500">تتبع حالة كل طلب: جديد ← قيد التحضير ← جاهز ← مكتمل، مع طباعة إيصال المطبخ.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="kitchenStatusFilter" onchange="renderOrdersLog()" class="border px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-50">
+                <option value="all">كل الحالات</option>
+                <option value="new">🟡 جديد</option>
+                <option value="prep">🔵 قيد التحضير</option>
+                <option value="ready">🟢 جاهز</option>
+                <option value="done">⚫ مكتمل</option>
+              </select>
+              <button type="button" onclick="syncCloudOrders()" class="bg-blue-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">🔄 مزامنة</button>
+              <button type="button" onclick="clearOrdersLog()" class="text-xs font-bold text-red-600 underline px-1">مسح المحلي</button>
+            </div>
+          </div>
+          <div id="ordersList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- تبويب الطاولات والصالة -->
+      <div id="tabTables" class="hide space-y-4">
+        <div class="owner-box p-5 rounded-[22px] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base">🪑 إدارة طاولات الصالة (متاحة / مشغولة / بانتظار الحساب)</h3>
+              <p class="text-xs text-gray-500">بدّل حالة الطاولات بسرعة أو افتح فاتورة الطاولة أو ولّد QR لها.</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="newTableCountInput" type="number" min="1" max="60" value="12" class="w-20 border px-2.5 py-1.5 rounded-xl text-xs font-bold bg-gray-50 text-center">
+              <button type="button" onclick="applyTableCount()" class="bg-gray-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">ضبط عدد الطاولات</button>
+            </div>
+          </div>
+          <div id="tablesFloorGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+
       <div id="tab1" class="space-y-4">
         <div class="owner-box p-5 rounded-[22px]">
           <h3 class="text-base mb-3">➕ إضافة أو تعديل صنف</h3>
@@ -671,6 +868,17 @@ html.dark .logo-item:hover {
       </div>
     </section>
   </div>
+
+<div id="posModal" role="dialog" aria-modal="true" aria-labelledby="posModalTitle">
+  <div class="bg-white dark:bg-gray-800 w-full max-w-md rounded-[22px] p-5 shadow-2xl space-y-3">
+    <div class="flex items-center justify-between">
+      <h3 id="posModalTitle" class="font-black text-base">🧾 فاتورة الطلب / الكاشير</h3>
+      <button type="button" onclick="closePosModal()" class="bg-gray-100 dark:bg-gray-700 w-8 h-8 rounded-full font-bold text-xs">✕</button>
+    </div>
+    <div id="posModalBody" class="text-xs space-y-2 max-h-[65vh] overflow-y-auto"></div>
+    <div id="posModalActions" class="flex gap-2 pt-2"></div>
+  </div>
+</div>
 </main>
 
 <!-- شريط السلة وإتمام الطلب -->
@@ -860,28 +1068,38 @@ window.toggleMenu = () => {
 };
 
 window.showTab = (id) => {
-  ["tab1", "tabOrders", "tabQR", "tab2", "tab3", "tabBrand"].forEach((t) => {
+  ["tabPOS", "tabKitchen", "tab1", "tabTables", "tabQR", "tab2", "tab3", "tabBrand"].forEach((t) => {
     const el = document.getElementById(t);
     if (el) el.classList.add("hide");
   });
   const target = document.getElementById(id);
   if (target) target.classList.remove("hide");
-  ["btnTab1", "btnTabOrders", "btnTabQR", "btnTab2", "btnTab3", "btnTabBrand"].forEach((b) => {
+  ["btnTabPOS", "btnTabKitchen", "btnTab1", "btnTabTables", "btnTabQR", "btnTab2", "btnTab3", "btnTabBrand"].forEach((b) => {
     const btn = document.getElementById(b);
     if (btn) btn.classList.remove("active");
   });
   const mapBtn = {
+    tabPOS: "btnTabPOS",
+    tabKitchen: "btnTabKitchen",
     tab1: "btnTab1",
-    tabOrders: "btnTabOrders",
+    tabTables: "btnTabTables",
     tabQR: "btnTabQR",
     tab2: "btnTab2",
     tab3: "btnTab3",
     tabBrand: "btnTabBrand"
   }[id];
   if (mapBtn) document.getElementById(mapBtn).classList.add("active");
-  if (id === "tabOrders") {
+  if (id === "tabPOS") {
+    renderPosMenu();
+    renderPosTicket();
+    updateDashboardKpis();
+  }
+  if (id === "tabKitchen") {
     renderOrdersLog();
     syncCloudOrders();
+  }
+  if (id === "tabTables") {
+    renderTablesFloor();
   }
   if (id === "tabQR") generateTableQR();
 };
@@ -1528,6 +1746,9 @@ async function loadOwnerProducts() {
   const snap = await getDocs(q);
   allProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   renderOwner();
+  renderPosMenu();
+  renderPosTicket();
+  updateDashboardKpis();
 }
 
 function parseAddons(rawStr) {
@@ -1650,6 +1871,10 @@ async function showCustomer(ownerId) {
     const snap = await getDocs(q);
     allProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   }
+  try {
+    const savedCart = JSON.parse(localStorage.getItem(`cart_${ownerId || "default"}`) || "null");
+    if (savedCart && typeof savedCart === "object") cart = savedCart;
+  } catch (e) {}
   applyTableParamToCustomer();
   renderCustomer();
 }
@@ -1696,7 +1921,7 @@ window.renderCustomer = () => {
         <div class="relative">
           <img src="${escapeHtml(p.image || "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600")}" alt="${escapeHtml(p.name)}" class="w-full h-48 object-cover">
           <span class="absolute top-3 right-3 bg-white/95 text-gray-900 px-2.5 py-1 rounded-full text-xs font-extrabold shadow">${p.available ? "متوفر ✅" : "غير متوفر ❌"}</span>
-          <span class="absolute bottom-3 left-3 bg-gray-950/85 text-white px-3 py-1 rounded-full text-sm font-black">${Number(p.price)} ${escapeHtml(currencyLabel)}</span>
+          <span id="prod-live-price-${p.id}" class="absolute bottom-3 left-3 bg-gray-950/85 text-white px-3 py-1 rounded-full text-sm font-black">${Number(p.price)} ${escapeHtml(currencyLabel)}</span>
         </div>
         <div class="p-4 flex-1 flex flex-col justify-between">
           <div>
@@ -1705,6 +1930,11 @@ window.renderCustomer = () => {
               <span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-bold">${escapeHtml(p.category || "منيو")}</span>
             </div>
             <p class="text-xs text-gray-500 mt-1">${escapeHtml(p.desc || "طعم مميز محضّر بعناية")}</p>
+            <div class="flex items-center gap-1.5 mt-2 flex-wrap">
+              <button type="button" data-slabel="عادي" onclick="selectProdSize('${p.id}', 'عادي', 1)" class="variant-chip active size-btn-${p.id}">عادي</button>
+              <button type="button" data-slabel="وسط" onclick="selectProdSize('${p.id}', 'وسط', 1.25)" class="variant-chip size-btn-${p.id}">وسط +25%</button>
+              <button type="button" data-slabel="دبل" onclick="selectProdSize('${p.id}', 'دبل', 1.5)" class="variant-chip size-btn-${p.id}">دبل +50%</button>
+            </div>
             ${addonsHtml}
             ${itemNoteHtml}
           </div>
@@ -1738,21 +1968,39 @@ function getTotalQtyForProduct(prodId) {
     .reduce((sum, item) => sum + item.qty, 0);
 }
 
+window._prodSizeChoice = window._prodSizeChoice || {};
+window.selectProdSize = (prodId, sizeLabel, mult) => {
+  window._prodSizeChoice[prodId] = { label: sizeLabel, mult };
+  document.querySelectorAll(`.size-btn-${prodId}`).forEach((b) => {
+    b.classList.toggle("active", b.dataset.slabel === sizeLabel);
+  });
+  const priceTag = document.getElementById(`prod-live-price-${prodId}`);
+  const prod = allProducts.find((x) => x.id === prodId);
+  if (priceTag && prod) {
+    const calc = Math.round(Number(prod.price) * mult);
+    priceTag.innerText = `${calc} ${currencyLabel}`;
+  }
+};
+
 window.addConfiguredProduct = (prodId, delta) => {
   const prod = allProducts.find((x) => x.id === prodId);
   if (!prod || !prod.available) return;
+  const sz = (window._prodSizeChoice && window._prodSizeChoice[prodId]) || { label: "عادي", mult: 1 };
+  const baseCalcPrice = Math.round(Number(prod.price) * sz.mult);
   const addons = getSelectedAddonsForProduct(prodId);
   const noteInput = document.getElementById(`item-note-${prodId}`);
   const itemNote = noteInput ? noteInput.value.trim() : "";
+  const sizePart = sz.label !== "عادي" ? ` (${sz.label})` : "";
+  const displayName = `${prod.name}${sizePart}`;
   const addonKey = addons.map((a) => a.name).sort().join("|") || "base";
-  const key = `${prodId}__${addonKey}__${encodeURIComponent(itemNote)}`;
-  const unitPrice = Number(prod.price) + addons.reduce((s, a) => s + a.extraPrice, 0);
+  const key = `${prodId}__${sz.label}__${addonKey}__${encodeURIComponent(itemNote)}`;
+  const unitPrice = baseCalcPrice + addons.reduce((s, a) => s + a.extraPrice, 0);
 
   if (!cart[key]) {
     cart[key] = {
       key,
       productId: prod.id,
-      name: prod.name,
+      name: displayName,
       addons,
       note: itemNote,
       unitPrice,
@@ -1830,6 +2078,9 @@ function renderCart() {
   document.getElementById("cartTotal").innerText = total;
   document.getElementById("cartTotalTop").innerText = total;
   document.getElementById("cartCount").innerText = count;
+  try {
+    localStorage.setItem(`cart_${activeOwnerId || "default"}`, JSON.stringify(cart));
+  } catch (e) {}
 }
 
 function saveOrderLocally(summaryObj) {
@@ -1854,19 +2105,49 @@ async function saveOrderToCloud(summaryObj) {
 function renderOrdersCards(list) {
   const box = document.getElementById("ordersList");
   if (!box) return;
-  if (!list.length) {
-    box.innerHTML = "<p class='text-gray-500 text-xs'>لا توجد طلبات مسجلة في السجل بعد.</p>";
+  const stFilter = document.getElementById("kitchenStatusFilter")?.value || "all";
+  const statusMeta = {
+    new: { label: "جديد", cls: "st-new" },
+    prep: { label: "قيد التحضير", cls: "st-prep" },
+    ready: { label: "جاهز", cls: "st-ready" },
+    done: { label: "مكتمل", cls: "st-done" }
+  };
+  const filtered = list
+    .map((o, idx) => ({ o, idx }))
+    .filter(({ o }) => stFilter === "all" || (o.status || "new") === stFilter);
+
+  if (!filtered.length) {
+    box.innerHTML = "<p class='text-gray-500 text-xs col-span-full'>لا توجد طلبات مطابقة للحالة المحددة.</p>";
+    updateDashboardKpis();
     return;
   }
-  box.innerHTML = list.map((o) => `
-    <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
-      <div class="flex justify-between font-bold text-xs">
-        <span>${escapeHtml(o.methodLabel)}</span>
-        <span>${o.total} ${escapeHtml(currencyLabel)}</span>
+  box.innerHTML = filtered.map(({ o, idx }) => {
+    const stCode = o.status || "new";
+    const meta = statusMeta[stCode] || statusMeta.new;
+    return `
+      <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 flex flex-col justify-between gap-2">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-xs">${escapeHtml(o.methodLabel)}</span>
+            <span class="status-badge ${meta.cls}">${meta.label}</span>
+          </div>
+          <p class="text-xs font-bold text-gray-800 mt-1.5">${escapeHtml(o.itemsSummary)}</p>
+          ${o.note ? `<p class="text-[11px] text-blue-700 mt-0.5">ملاحظة: ${escapeHtml(o.note)}</p>` : ""}
+          <div class="flex items-center justify-between text-[11px] text-gray-500 mt-2">
+            <span>${escapeHtml(o.time)}</span>
+            <span class="font-black text-gray-900 text-xs">${o.total} ${escapeHtml(currencyLabel)}</span>
+          </div>
+        </div>
+        <div class="flex gap-1.5 pt-2 border-t border-gray-200 flex-wrap">
+          <button type="button" onclick="updateOrderStatus(${idx}, 'prep')" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-[11px] font-bold">تحضير</button>
+          <button type="button" onclick="updateOrderStatus(${idx}, 'ready')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">جاهز</button>
+          <button type="button" onclick="updateOrderStatus(${idx}, 'done')" class="px-2.5 py-1 rounded-lg bg-gray-200 text-gray-800 text-[11px] font-bold">مكتمل</button>
+          <button type="button" onclick='printReceiptData(${JSON.stringify(o).replace(/'/g, "&#39;")})' class="px-2.5 py-1 rounded-lg bg-gray-900 text-white text-[11px] font-bold mr-auto">🖨️ طباعة</button>
+        </div>
       </div>
-      <p class="text-[11px] text-gray-500 mt-1">${escapeHtml(o.time)} — ${escapeHtml(o.itemsSummary)}</p>
-    </div>
-  `).join("");
+    `;
+  }).join("");
+  updateDashboardKpis();
 }
 
 function renderOrdersLog() {
@@ -1956,6 +2237,9 @@ window.orderWhatsApp = async () => {
   playOrderAlertSound();
 
   window.open(`https://wa.me/${ownerWhatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  cart = {};
+  try { localStorage.removeItem(`cart_${activeOwnerId || "default"}`); } catch (e) {}
+  renderCustomer();
 };
 
 if (activeOwnerId && !currentUser) {
@@ -1968,6 +2252,302 @@ if (activeOwnerId && !currentUser) {
     await showCustomer(activeOwnerId);
   })();
 }
+
+let posCart = [];
+let posActiveCat = "";
+let tablesState = JSON.parse(localStorage.getItem("pos_tables_v1") || "null") || [];
+if (!tablesState.length) {
+  for (let i = 1; i <= 12; i++) {
+    tablesState.push({ num: String(i), status: "free", note: "" });
+  }
+}
+
+function saveTablesState() {
+  localStorage.setItem("pos_tables_v1", JSON.stringify(tablesState));
+  updateDashboardKpis();
+}
+
+window.applyTableCount = () => {
+  const count = Math.max(1, Math.min(60, parseInt(document.getElementById("newTableCountInput").value, 10) || 12));
+  const next = [];
+  for (let i = 1; i <= count; i++) {
+    const existing = tablesState.find((t) => String(t.num) === String(i));
+    next.push(existing || { num: String(i), status: "free", note: "" });
+  }
+  tablesState = next;
+  saveTablesState();
+  renderTablesFloor();
+};
+
+window.cycleTableStatus = (tableNum) => {
+  const order = ["free", "busy", "bill"];
+  const tbl = tablesState.find((t) => String(t.num) === String(tableNum));
+  if (!tbl) return;
+  const idx = order.indexOf(tbl.status);
+  tbl.status = order[(idx + 1) % order.length];
+  saveTablesState();
+  renderTablesFloor();
+};
+
+window.openTableInPos = (tableNum) => {
+  showTab("tabPOS");
+  const sel = document.getElementById("posOrderType");
+  const inp = document.getElementById("posTableNo");
+  if (sel) sel.value = "dinein";
+  if (inp) inp.value = String(tableNum);
+  togglePosTableInput();
+};
+
+window.renderTablesFloor = () => {
+  const grid = document.getElementById("tablesFloorGrid");
+  if (!grid) return;
+  const statusMap = {
+    free: { label: "متاحة ✅", cls: "border-emerald-300 bg-emerald-50/70 text-emerald-900" },
+    busy: { label: "مشغولة 🍽️", cls: "border-amber-300 bg-amber-50/80 text-amber-900" },
+    bill: { label: "بانتظار الحساب 🧾", cls: "border-rose-300 bg-rose-50/80 text-rose-900" }
+  };
+  grid.innerHTML = tablesState.map((t) => {
+    const st = statusMap[t.status] || statusMap.free;
+    return `
+      <div class="p-3.5 rounded-2xl border-2 ${st.cls} flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <b class="text-base font-black">طاولة ${escapeHtml(t.num)}</b>
+          <span class="text-[11px] font-extrabold">${st.label}</span>
+        </div>
+        <div class="flex gap-1.5 mt-1">
+          <button type="button" onclick="cycleTableStatus('${escapeHtml(t.num)}')" class="flex-1 bg-white text-gray-900 py-1.5 rounded-xl text-[11px] font-bold shadow-sm">تغيير الحالة</button>
+          <button type="button" onclick="openTableInPos('${escapeHtml(t.num)}')" class="flex-1 bg-gray-900 text-white py-1.5 rounded-xl text-[11px] font-bold">فتح طلب</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+  updateDashboardKpis();
+};
+
+window.setPosCat = (cat) => {
+  posActiveCat = cat;
+  document.querySelectorAll("#posCategoryChips .variant-chip").forEach((b) => {
+    b.classList.toggle("active", b.dataset.pcat === cat);
+  });
+  renderPosMenu();
+};
+
+window.togglePosTableInput = () => {
+  const typeVal = document.getElementById("posOrderType")?.value;
+  const tblInput = document.getElementById("posTableNo");
+  if (!tblInput) return;
+  tblInput.placeholder = typeVal === "dinein" ? "رقم الطاولة (مثال: 3)" : (typeVal === "delivery" ? "اسم الزبون / العنوان" : "رمز الاستلام (اختياري)");
+};
+
+window.renderPosMenu = () => {
+  const grid = document.getElementById("posMenuGrid");
+  if (!grid) return;
+  const q = (document.getElementById("posSearch")?.value || "").trim().toLowerCase();
+  const items = allProducts.filter((p) => {
+    const okCat = !posActiveCat || String(p.category || "").includes(posActiveCat);
+    const okQ = !q || String(p.name || "").toLowerCase().includes(q) || String(p.category || "").toLowerCase().includes(q);
+    return okCat && okQ;
+  });
+  grid.innerHTML = items.map((p) => `
+    <button type="button" onclick="addPosItem('${p.id}')" ${!p.available ? "disabled" : ""} class="text-right p-2.5 rounded-2xl border border-gray-200 bg-white hover:border-orange-400 transition flex flex-col justify-between ${!p.available ? "opacity-45 cursor-not-allowed" : ""}">
+      <img src="${escapeHtml(p.image || "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300")}" alt="${escapeHtml(p.name)}" class="w-full h-20 object-cover rounded-xl mb-1.5">
+      <div class="font-extrabold text-xs truncate">${escapeHtml(p.name)}</div>
+      <div class="flex items-center justify-between mt-1">
+        <span class="text-[11px] font-black text-orange-700">${Number(p.price)} ${escapeHtml(currencyLabel)}</span>
+        <span class="text-[10px] font-bold text-gray-500">${p.available ? "+ إضافة" : "نافذ"}</span>
+      </div>
+    </button>
+  `).join("") || "<p class='text-xs text-gray-500 col-span-full py-4 text-center'>لا توجد أصناف مطابقة.</p>";
+};
+
+window.addPosItem = (prodId) => {
+  const p = allProducts.find((x) => x.id === prodId);
+  if (!p || !p.available) return;
+  const found = posCart.find((i) => i.productId === prodId);
+  if (found) {
+    found.qty += 1;
+  } else {
+    posCart.push({ productId: p.id, name: p.name, unitPrice: Number(p.price) || 0, qty: 1 });
+  }
+  renderPosTicket();
+};
+
+window.changePosQty = (idx, delta) => {
+  const item = posCart[idx];
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) posCart.splice(idx, 1);
+  renderPosTicket();
+};
+
+window.clearPosTicket = () => {
+  posCart = [];
+  const disc = document.getElementById("posDiscountPct");
+  if (disc) disc.value = "0";
+  renderPosTicket();
+};
+
+function calcPosTotals() {
+  const subtotal = posCart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+  const discPct = Math.max(0, Math.min(100, Number(document.getElementById("posDiscountPct")?.value || 0)));
+  const discountVal = Math.round(subtotal * (discPct / 100));
+  const grandTotal = Math.max(0, subtotal - discountVal);
+  return { subtotal, discPct, discountVal, grandTotal };
+}
+
+window.renderPosTicket = () => {
+  const box = document.getElementById("posTicketItems");
+  if (!box) return;
+  if (!posCart.length) {
+    box.innerHTML = "<p class='text-gray-400 text-center py-6'>اضغط على أي صنف من القائمة لإضافته للفاتورة</p>";
+  } else {
+    box.innerHTML = posCart.map((item, idx) => `
+      <div class="flex items-center justify-between gap-2 bg-gray-50 p-2 rounded-xl border border-gray-100">
+        <div class="min-w-0">
+          <div class="font-bold truncate">${escapeHtml(item.name)}</div>
+          <div class="text-[11px] text-gray-500">${item.unitPrice * item.qty} ${escapeHtml(currencyLabel)}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="changePosQty(${idx}, -1)" class="bg-white border w-6 h-6 rounded-full font-bold">-</button>
+          <span class="font-extrabold w-4 text-center">${item.qty}</span>
+          <button type="button" onclick="changePosQty(${idx}, 1)" class="bg-white border w-6 h-6 rounded-full font-bold">+</button>
+        </div>
+      </div>
+    `).join("");
+  }
+  const { grandTotal } = calcPosTotals();
+  const gtEl = document.getElementById("posGrandTotal");
+  if (gtEl) gtEl.innerText = grandTotal;
+};
+
+window.closePosModal = () => {
+  document.getElementById("posModal")?.classList.remove("show");
+};
+
+window.printReceiptData = (orderObj) => {
+  const shopName = document.getElementById("shopNameTop")?.innerText || "مطعمي الذكي";
+  const html = `
+    <div style="width:300px;margin:0 auto;padding:16px;border:1px dashed #333;font-family:Cairo,sans-serif;color:#111;background:#fff;text-align:right" dir="rtl">
+      <div style="text-align:center;font-weight:900;font-size:18px">${escapeHtml(shopName)}</div>
+      <div style="text-align:center;font-size:11px;color:#555;margin-bottom:10px">إيصال طلب / كاشير</div>
+      <div style="font-size:12px;margin-bottom:6px"><b>النوع:</b> ${escapeHtml(orderObj.methodLabel)}</div>
+      <div style="font-size:11px;color:#555;margin-bottom:8px"><b>الوقت:</b> ${escapeHtml(orderObj.time)}</div>
+      <hr style="border-top:1px dashed #999;margin:8px 0">
+      <div style="font-size:12px;line-height:1.7;margin-bottom:8px">${escapeHtml(orderObj.itemsSummary)}</div>
+      <hr style="border-top:1px dashed #999;margin:8px 0">
+      <div style="display:flex;justify-content:space-between;font-weight:900;font-size:15px">
+        <span>المجموع:</span>
+        <span>${orderObj.total} ${escapeHtml(currencyLabel)}</span>
+      </div>
+      <div style="font-size:11px;margin-top:6px">الدفع: ${escapeHtml(orderObj.payMethod || "نقدي")}</div>
+      ${orderObj.note ? `<div style="font-size:11px;margin-top:4px">ملاحظة: ${escapeHtml(orderObj.note)}</div>` : ""}
+    </div>
+  `;
+  const printArea = document.getElementById("qrPrintArea");
+  if (!printArea) return;
+  printArea.innerHTML = html;
+  printArea.classList.remove("hide");
+  window.print();
+  setTimeout(() => {
+    printArea.classList.add("hide");
+    printArea.innerHTML = "";
+  }, 500);
+};
+
+window.submitPosOrder = async (sendWa) => {
+  if (!posCart.length) return alert("أضف صنفاً واحداً على الأقل في تذكرة الكاشير");
+  const typeVal = document.getElementById("posOrderType")?.value || "dinein";
+  const tableVal = (document.getElementById("posTableNo")?.value || "").trim();
+  const noteVal = (document.getElementById("posCustomerNote")?.value || "").trim();
+  const payMethod = document.getElementById("posPayMethod")?.value || "نقدي";
+  const { grandTotal, discPct } = calcPosTotals();
+
+  const methodLabel = typeVal === "dinein"
+    ? `كاشير — داخل الصالة${tableVal ? " (طاولة " + tableVal + ")" : ""}`
+    : (typeVal === "delivery" ? `كاشير — توصيل${tableVal ? " (" + tableVal + ")" : ""}` : "كاشير — استلام سريع");
+
+  const summaryObj = {
+    time: new Date().toLocaleString("ar-EG"),
+    methodLabel,
+    total: grandTotal,
+    discountPct: discPct,
+    payMethod,
+    note: noteVal,
+    status: "prep",
+    itemsSummary: posCart.map((i) => `${i.name} ×${i.qty}`).join("، ")
+  };
+
+  if (typeVal === "dinein" && tableVal) {
+    const tbl = tablesState.find((t) => String(t.num) === String(tableVal));
+    if (tbl) {
+      tbl.status = "busy";
+      saveTablesState();
+      renderTablesFloor();
+    }
+  }
+
+  saveOrderLocally(summaryObj);
+  await saveOrderToCloud(summaryObj);
+  playOrderAlertSound();
+  updateDashboardKpis();
+
+  const modal = document.getElementById("posModal");
+  const body = document.getElementById("posModalBody");
+  const actions = document.getElementById("posModalActions");
+  if (modal && body && actions) {
+    body.innerHTML = `
+      <div class="p-3 rounded-xl bg-gray-50 border space-y-1">
+        <div class="font-black text-sm">${escapeHtml(methodLabel)}</div>
+        <div class="text-gray-600">${escapeHtml(summaryObj.itemsSummary)}</div>
+        <div class="font-black text-orange-700 pt-1">المجموع: ${grandTotal} ${escapeHtml(currencyLabel)} (${escapeHtml(payMethod)})</div>
+      </div>
+    `;
+    actions.innerHTML = `
+      <button type="button" onclick='printReceiptData(${JSON.stringify(summaryObj).replace(/'/g, "&#39;")})' class="flex-1 bg-gray-900 text-white p-2.5 rounded-xl font-bold text-xs">🖨️ طباعة الإيصال</button>
+      <button type="button" onclick="closePosModal()" class="flex-1 bg-green-600 text-white p-2.5 rounded-xl font-bold text-xs">تم</button>
+    `;
+    modal.classList.add("show");
+  }
+
+  if (sendWa && ownerWhatsapp) {
+    const nl = String.fromCharCode(10);
+    const msg = `طلب كاشير جديد${nl}الطريقة: ${methodLabel}${nl}الأصناف: ${summaryObj.itemsSummary}${nl}${noteVal ? "ملاحظة: " + noteVal + nl : ""}المجموع: ${grandTotal} ${currencyLabel}`;
+    window.open(`https://wa.me/${ownerWhatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  }
+
+  clearPosTicket();
+};
+
+window.updateOrderStatus = (index, nextStatus) => {
+  const key = `orders_${activeOwnerId || "default"}`;
+  const list = JSON.parse(localStorage.getItem(key) || "[]");
+  if (!list[index]) return;
+  list[index].status = nextStatus;
+  localStorage.setItem(key, JSON.stringify(list));
+  renderOrdersLog();
+  updateDashboardKpis();
+};
+
+function updateDashboardKpis() {
+  const key = `orders_${activeOwnerId || "default"}`;
+  const list = JSON.parse(localStorage.getItem(key) || "[]");
+  const todayStr = new Date().toLocaleDateString("ar-EG");
+  const todaySales = list
+    .filter((o) => !o.time || String(o.time).includes(todayStr) || list.length <= 20)
+    .reduce((s, o) => s + (Number(o.total) || 0), 0);
+  const prepCount = list.filter((o) => (o.status || "new") === "new" || o.status === "prep").length;
+  const busyTables = tablesState.filter((t) => t.status !== "free").length;
+
+  const sEl = document.getElementById("kpiSalesToday");
+  const cEl = document.getElementById("kpiOrdersCount");
+  const pEl = document.getElementById("kpiPrepCount");
+  const tEl = document.getElementById("kpiBusyTables");
+  if (sEl) sEl.innerText = `${todaySales} ${currencyLabel}`;
+  if (cEl) cEl.innerText = String(list.length);
+  if (pEl) pEl.innerText = String(prepCount);
+  if (tEl) tEl.innerText = String(busyTables);
+}
+
 </script>
 </body>
 </html>
