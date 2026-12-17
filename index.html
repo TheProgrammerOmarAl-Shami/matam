@@ -1245,24 +1245,59 @@ window.saveSettings = async () => {
 };
 
 window.doLogin = async () => {
+  const emailEl = document.getElementById("email");
+  const passEl = document.getElementById("password");
+  const msgEl = document.getElementById("authMsg");
+  if (!emailEl || !passEl) return;
+
+  const emailVal = emailEl.value.trim();
+  const passVal = passEl.value;
+  if (!emailVal || !passVal) {
+    if (msgEl) msgEl.innerText = "يرجى إدخال البريد الإلكتروني وكلمة المرور";
+    return;
+  }
+
+  if (msgEl) msgEl.innerText = "جارٍ تسجيل الدخول...";
   try {
-    await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
+    await signInWithEmailAndPassword(auth, emailVal, passVal);
+    if (msgEl) msgEl.innerText = "";
   } catch (e) {
-    authMsg.innerText = "تعذر تسجيل الدخول: " + e.message;
+    if (msgEl) msgEl.innerText = "تعذر تسجيل الدخول: " + e.message;
   }
 };
 
 window.doRegister = async () => {
+  const emailEl = document.getElementById("email");
+  const passEl = document.getElementById("password");
+  const msgEl = document.getElementById("authMsg");
+  if (!emailEl || !passEl) return;
+
+  const emailVal = emailEl.value.trim();
+  const passVal = passEl.value;
+  if (!emailVal || !passVal) {
+    if (msgEl) msgEl.innerText = "يرجى إدخال البريد الإلكتروني وكلمة المرور";
+    return;
+  }
+
+  if (msgEl) msgEl.innerText = "جارٍ إنشاء الحساب...";
   try {
-    await createUserWithEmailAndPassword(auth, email.value.trim(), password.value);
+    await createUserWithEmailAndPassword(auth, emailVal, passVal);
+    if (msgEl) msgEl.innerText = "";
     alert("تم إنشاء الحساب بنجاح");
   } catch (e) {
-    authMsg.innerText = "تعذر إنشاء الحساب: " + e.message;
+    if (msgEl) msgEl.innerText = "تعذر إنشاء الحساب: " + e.message;
   }
 };
 
 window.guestLogin = async () => {
-  await signInAnonymously(auth);
+  const msgEl = document.getElementById("authMsg");
+  if (msgEl) msgEl.innerText = "جارٍ الدخول كضيف...";
+  try {
+    await signInAnonymously(auth);
+    if (msgEl) msgEl.innerText = "";
+  } catch (e) {
+    if (msgEl) msgEl.innerText = "تعذر الدخول كضيف: " + e.message;
+  }
 };
 
 function canEditLogo() {
@@ -1613,7 +1648,7 @@ window.renderCustomer = () => {
   }).join("") || "<p class='text-center text-white font-bold col-span-full py-6'>لا توجد أصناف مطابقة للبحث حالياً.</p>";
 
   renderCart();
-}
+};
 
 function getSelectedAddonsForProduct(prodId) {
   const boxes = document.querySelectorAll(`.addon-chk[data-prod="${prodId}"]:checked`);
@@ -1819,7 +1854,7 @@ window.orderWhatsApp = async () => {
     : (methodVal === "dinein" ? `طلب داخل الصالة${tableVal ? " - طاولة: " + tableVal : ""}` : `توصيل إلى العنوان: ${addrVal}`);
 
   let total = 0;
-  let lines = [];
+  const lines = [];
   for (const item of items) {
     const sub = item.unitPrice * item.qty;
     total += sub;
@@ -1828,8 +1863,8 @@ window.orderWhatsApp = async () => {
     lines.push(`• ${item.name}${addonPart}${notePart} × ${item.qty} = ${sub} ${currencyLabel}`);
   }
 
-  let msg = `طلب جديد
-`;
+  let msg = "طلب جديد
+";
   msg += `طريقة الطلب: ${methodText}
 
 `;
