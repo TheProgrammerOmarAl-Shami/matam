@@ -3,114 +3,120 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مطعمي - اطلب الآن</title>
+<title>نظام المطاعم الذكي - قائمة وإدارة الطلبات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script>
-(function(){try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}})();
-function syncThemeBtn(){var b=document.getElementById('themeBtn');if(b)b.textContent=document.documentElement.classList.contains('dark')?'☀️':'🌙';}
-function toggleTheme(){var d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('theme',d?'dark':'light')}catch(e){}syncThemeBtn();}
-document.addEventListener('DOMContentLoaded',syncThemeBtn);
+(function(){
+  try {
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+})();
+function syncThemeBtn() {
+  var b = document.getElementById('themeBtn');
+  if (b) b.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  var d = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('theme', d ? 'dark' : 'light'); } catch (e) {}
+  syncThemeBtn();
+}document.addEventListener('DOMContentLoaded', syncThemeBtn);
 </script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--main:#ea580c; --ov:rgba(0,0,0,.4)}
-html.dark{--ov:rgba(0,0,0,.74)}
-body{font-family:system-ui; background: linear-gradient(var(--ov), var(--ov)), var(--bgImg, url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200')); background-size:cover; background-position:center; background-attachment:fixed; min-height:100vh;}
-.hide{display:none}
-.hero{background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200'); background-size:cover; background-position:center;}
-.food-card{transition:.2s} .food-card:hover{transform:translateY(-3px); box-shadow:0 10px 25px rgba(0,0,0,.15)}
-.chicken-bg{position:fixed; left:50%; bottom:110px; transform:translateX(-50%); width:min(340px,72vw); aspect-ratio:1; z-index:0; pointer-events:none;}
-.chicken-plate{position:absolute; inset:0; border-radius:50%; overflow:hidden; border:5px solid rgba(255,255,255,.35); box-shadow:0 0 60px rgba(255,140,40,.45), 0 20px 50px rgba(0,0,0,.5); opacity:.62; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.25);}
-.chicken-plate img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
-.chicken-emoji{font-size:min(220px,46vw);}
-.steam-wrap{position:absolute; left:0; right:0; top:0; height:0;}
-.wisp{position:absolute; bottom:0; width:26px; height:90px; border-radius:50%; background:radial-gradient(ellipse at center, rgba(255,255,255,.9), rgba(255,255,255,0) 70%); filter:blur(9px); opacity:0; animation:steamRise 3.6s ease-in-out infinite;}
-.wisp.w1{left:30%; --dx:-18px;}
-.wisp.w2{left:42%; --dx:14px; animation-delay:.7s; height:110px;}
-.wisp.w3{left:54%; --dx:-10px; animation-delay:1.4s;}
-.wisp.w4{left:66%; --dx:20px; animation-delay:2.1s; height:100px;}
-.wisp.w5{left:48%; --dx:-24px; animation-delay:2.8s; width:34px;}
-@keyframes steamRise{0%{transform:translate(0,50px) scale(.7); opacity:0} 25%{opacity:.85} 60%{opacity:.5} 100%{transform:translate(var(--dx,0px),-170px) scale(1.9); opacity:0}}
-@keyframes steamUp{0%{transform:translateY(20px) scale(.8); opacity:0} 50%{opacity:.9} 100%{transform:translateY(-90px) scale(1.7); opacity:0}}
-.steam{position:absolute; width:10px; height:40px; background:rgba(255,255,255,.7); border-radius:50%; filter:blur(6px); animation:steamUp 2.5s ease-in-out infinite; pointer-events:none}
-.btn-main{background:var(--main) !important; background-image:linear-gradient(135deg,rgba(255,255,255,.25),rgba(0,0,0,.12)) !important; box-shadow:0 6px 16px -4px var(--main); transition:.2s}
-.btn-main:hover{filter:brightness(1.08); transform:translateY(-1px)}
-#sideMenu{position:fixed; top:0; left:-280px; width:270px; height:100%; background:white; z-index:50; transition:.3s; box-shadow:5px 0 20px rgba(0,0,0,.3); padding:20px;}
-#sideMenu.open{left:0;}
-#overlay{position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:40; display:none;}
-#overlay.show{display:block;}
-.side-btn{width:100%; text-align:right; padding:13px 14px; border-radius:14px; font-weight:bold; background:#f3f4f6; margin-bottom:10px;}
-.side-btn.active{background:var(--main); color:white;}
-#mapPicker{height:300px; width:100%; border-radius:16px; z-index:1;}
-#mapModal{position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:60; display:none; align-items:center; justify-content:center; padding:12px;}
-#mapModal.show{display:flex;}
-.glass,.owner-box{background:rgba(255,255,255,.55) !important; background:linear-gradient(160deg,color-mix(in srgb,var(--main) 16%,rgba(255,255,255,.62)),rgba(255,255,255,.38)) !important; backdrop-filter:blur(14px) saturate(1.4); -webkit-backdrop-filter:blur(14px) saturate(1.4); border:1px solid rgba(255,255,255,.55); box-shadow:0 12px 32px rgba(0,0,0,.28); color:#111827;}
-.owner-box{max-width:520px; margin-left:auto; margin-right:auto; border-top:4px solid var(--main);}
-.owner-box h3{color:var(--main); font-weight:900;}
-.owner-box input,.owner-box select,.owner-box textarea{background:rgba(255,255,255,.55) !important; border:1px solid rgba(255,255,255,.75) !important; color:#111827; transition:.2s;}
-.owner-box input:focus,.owner-box select:focus{outline:none; border-color:var(--main) !important; box-shadow:0 0 0 3px color-mix(in srgb,var(--main) 30%,transparent);}
-.owner-box input::placeholder{color:#4b5563;}
-.owner-box label.border-dashed{background:rgba(255,255,255,.35) !important; border-color:var(--main) !important;}
-.glass .text-gray-500,.owner-box .text-gray-500{color:#374151 !important;}
-/* ---- dark mode ---- */
-html.dark header{background:rgba(17,24,39,.92) !important; color:#f3f4f6;}
-html.dark .bg-white,html.dark .bg-white\/95{background:#1f2937 !important; color:#f3f4f6;}
-html.dark .bg-gray-100,html.dark .bg-gray-50{background:#374151 !important; color:#f3f4f6;}
-html.dark .bg-orange-50{background:#2a1a10 !important; color:#fed7aa;}
-html.dark .bg-blue-50{background:#10203a !important;}
-html.dark input,html.dark select{background:rgba(31,41,55,.75) !important; color:#f9fafb !important; border-color:rgba(255,255,255,.18) !important;}
-html.dark input::placeholder{color:#9ca3af;}
-html.dark select option{background:#1f2937; color:#f9fafb;}
-html.dark .text-gray-500{color:#9ca3af !important;}
-html.dark .border-gray-100{border-color:#374151 !important;}
-html.dark .text-orange-700{color:#fdba74 !important;}
-html.dark .text-blue-700{color:#93c5fd !important;}
-html.dark #menuBtn{background:#374151 !important;}
-html.dark #sideMenu{background:#111827; color:#f3f4f6;}
-html.dark .side-btn{background:#1f2937; color:#f3f4f6;}
-html.dark .side-btn.active{background:var(--main); color:#fff;}
-html.dark .glass,html.dark .owner-box{background:rgba(17,24,39,.5) !important; background:linear-gradient(160deg,color-mix(in srgb,var(--main) 22%,rgba(17,24,39,.55)),rgba(17,24,39,.42)) !important; border-color:rgba(255,255,255,.14); box-shadow:0 12px 32px rgba(0,0,0,.5); color:#f3f4f6;}
-html.dark .owner-box h3{color:#fff; color:color-mix(in srgb,var(--main) 55%,#fff);}
-html.dark .owner-box input,html.dark .owner-box select{background:rgba(0,0,0,.35) !important; border-color:rgba(255,255,255,.18) !important; color:#f9fafb !important;}
-html.dark .owner-box input::placeholder{color:#9ca3af;}
-html.dark .owner-box label.border-dashed{background:rgba(255,255,255,.06) !important;}
-html.dark .glass .text-gray-500,html.dark .owner-box .text-gray-500{color:#d1d5db !important;}
-/* ---- logo menu ---- */
-#logoBtn{cursor:pointer; transition:.2s;}
-#logoBtn:hover{transform:scale(1.07); box-shadow:0 0 0 3px color-mix(in srgb,var(--main) 35%,transparent);}
-.logo-menu{position:absolute; top:calc(100% + 10px); right:0; min-width:230px; background:rgba(255,255,255,.97); backdrop-filter:blur(12px); border-radius:18px; box-shadow:0 18px 40px rgba(0,0,0,.3); padding:8px; z-index:60; border:1px solid rgba(0,0,0,.06); animation:pop .15s ease-out;}
-@keyframes pop{from{opacity:0; transform:translateY(-6px) scale(.97)} to{opacity:1; transform:none}}
-.logo-menu-head{font-size:12px; color:#6b7280; padding:6px 10px 8px; border-bottom:1px solid rgba(0,0,0,.08); margin-bottom:6px; word-break:break-all;}
-.logo-item{display:block; width:100%; text-align:right; padding:11px 12px; border-radius:12px; font-weight:700; font-size:14px; transition:.15s;}
-.logo-item.hide{display:none;}
-.logo-item:hover{background:rgba(0,0,0,.06);}
-.logo-item.danger{color:#dc2626;}
-html.dark .logo-menu{background:rgba(31,41,55,.97); color:#f3f4f6; border-color:rgba(255,255,255,.1);}
-html.dark .logo-menu-head{color:#9ca3af; border-color:rgba(255,255,255,.1);}
-html.dark .logo-item:hover{background:rgba(255,255,255,.08);}
-html.dark .logo-item.danger{color:#f87171;}
+:root {
+  --main: #ea580c;
+  --main-soft: rgba(234, 88, 12, 0.14);
+  --ov: rgba(10, 12, 16, 0.52);
+}
+html.dark {
+  --ov: rgba(6, 9, 15, 0.78);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(var(--ov), var(--ov)), var(--bgImg, url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400'));
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: #111827;
+}
+html.dark body {
+  color: #f9fafb;
+}
+.hide {
+  display: none !important;
+}
+.hero {
+  background: linear-gradient(120deg, rgba(15, 23, 42, 0.78), rgba(15, 23, 42, 0.42)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1400');
+  background-size: cover;
+  background-position: center;
+}
+.food-card {
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.food-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.18);
+}
+.btn-main {
+  background-color: var(--main) !important;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.14)) !important;
+  box-shadow: 0 8px 20px -6px var(--main);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+.btn-main:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+#sideMenu {
+  position: fixed;
+  top: 0;
+  left: -300px;
+  width: 290px;
+  height: 100%;
+  background: #ffffff;
+  z-index: 60;
+  transition: left 0.28s ease;
+  box-shadow: 8px 0 28px rgba(0, 0, 0, 0.35);
+  padding: 20px;
+  overflow-y: auto;
+}39, 0.18);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+}
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  body > *:not(#qrPrintArea) {
+    display: none !important;
+  }
+  #qrPrintArea {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+}
 </style>
-</head>
-<body class="min-h-screen pb-32">
-<div class="chicken-bg" aria-hidden="true">
-  <div class="steam-wrap"><i class="wisp w1"></i><i class="wisp w2"></i><i class="wisp w3"></i><i class="wisp w4"></i><i class="wisp w5"></i></div>
-  <div class="chicken-plate"><span class="chicken-emoji">🍗</span><img src="https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=700" alt="فروج مشوي" onerror="this.style.display='none'"></div>
-</div>
-<div id="overlay" onclick="toggleMenu()"></div>
-<div id="sideMenu">
-  <div class="flex justify-between items-center mb-4"><b class="text-lg">القائمة ☰</b><button onclick="toggleMenu()" class="bg-gray-100 w-8 h-8 rounded-full font-bold">✕</button></div>
-  <button id="btnTab1" onclick="showTab('tab1'); toggleMenu()" class="side-btn active">🏠 لوحة التحكم</button>
-  <button id="btnTab2" onclick="showTab('tab2'); toggleMenu()" class="side-btn">⚙️ إعدادات عامة</button>
-  <button id="btnTab3" onclick="showTab('tab3'); toggleMenu()" class="side-btn">🍽️ إعدادات المطعم</button>
-  <div class="mt-4 p-3 bg-orange-50 rounded-xl text-center"><b class="text-sm">جميع الحقوق محفوظة</b><br><span class="text-xs">Programmer Omar - المهندس عمر</span><br><a href="https://wa.me/963959219308?text=مرحبا%20عمر،%20بدي%20موقع%20متل%20موقع%20المطعم" target="_blank" class="text-green-700 font-bold text-xs underline">تواصل مع عمر على واتساب 📲</a></div>
-</div>
-<div id="mapModal"><div class="bg-white w-full max-w-lg rounded-[22px] p-4"><h3 class="font-black mb-2">📍 اختر موقع مطعمك</h3><p class="text-sm text-gray-500 mb-2">اكبس على الخريطة وين مطعمك، بعدين كبوس تأكيد</p><div id="mapPicker"></div><p id="pickedLoc" class="text-xs text-gray-500 mt-2">لم يتم اختيار موقع بعد</p><div class="flex gap-2 mt-3"><button onclick="confirmLocation()" class="flex-1 bg-green-600 text-white p-3 rounded-xl font-bold">✅ تأكيد الموقع</button><button onclick="closeMap()" class="flex-1 bg-gray-100 p-3 rounded-xl font-bold">إلغاء</button></div></div></div>
-<header class="bg-white/95 backdrop-blur shadow sticky top-0 z-20 relative">
-  <div class="max-w-5xl mx-auto p-3 flex justify-between items-center">
-    <div class="flex items-center gap-2">
-      <div class="relative" id="logoWrap"><button type="button" id="logoBtn" onclick="toggleLogoMenu(event)" class="rounded-full block" aria-label="خيارات الحساب"><img id="shopLogo" src="" class="hide w-10 h-10 rounded-full object-cover">
-      <div id="shopLogoEmoji" class="w-10 h-10 rounded-full flex items-center justify-center text-xl relative" style="background:var(--main)">🍔<span class="steam" style="top:-18px; right:12px"></span></div></button>
+</head>label="خيارات الحساب والشعار">
+          <img id="shopLogo" src="" alt="شعار المطعم" class="hide w-11 h-11 rounded-full object-cover border border-gray-200">
+          <div id="shopLogoEmoji" class="w-11 h-11 rounded-full flex items-center justify-center text-xl text-white font-bold shadow" style="background:var(--main)">🍽️</div>
+        </button>
         <div id="logoMenu" class="hide logo-menu">
           <div class="logo-menu-head" id="logoMenuUser"></div>
           <button type="button" id="lmChange" class="logo-item owner-only hide" onclick="closeLogoMenu(); document.getElementById('logoQuickFile').click()">🖼️ تغيير صورة الشعار</button>
@@ -119,83 +125,260 @@ html.dark .logo-item.danger{color:#f87171;}
         </div>
         <input id="logoQuickFile" type="file" accept="image/*" class="hidden" onchange="quickChangeLogo(event)">
       </div>
-      <div><b id="shopNameTop" class="text-lg">مطعمي</b><p id="shopDescTop" class="text-[11px] text-gray-500 -mt-1">أطيب المأكولات - طعم لا يُنسى</p></div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <b id="shopNameTop" class="text-base md:text-lg font-extrabold truncate">مطعمي الذكي</b>
+          <span id="serviceBadgeTop" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-orange-100 text-orange-800">استلام وتوصيل</span>
+          <span id="activeTableBadgeTop" class="hide text-[11px] px-2.5 py-0.5 rounded-full font-extrabold bg-emerald-100 text-emerald-800"></span>
+        </div>
+        <p id="shopDescTop" class="text-xs text-gray-500 truncate">أطيب المأكولات الطازجة يومياً</p>
+      </div>
     </div>
-    <div class="flex items-center gap-2">
-      <a id="callBtn" href="#" class="hide bg-green-600 text-white px-3 py-1.5 rounded-full font-bold text-sm">📞 اتصل بنا</a>
-      <a id="locationBtn" href="#" target="_blank" class="hide bg-blue-600 text-white px-3 py-1.5 rounded-full font-bold text-sm">📍 موقعنا</a>
-      <span id="userEmail" class="text-xs text-gray-500 hidden md:block"></span>
-      <button type="button" id="themeBtn" onclick="toggleTheme()" class="bg-gray-100 w-9 h-9 rounded-full text-lg leading-none" title="تبديل الوضع الفاتح / الداكن">🌙</button>
-      <button onclick="toggleMenu()" id="menuBtn" class="hide bg-black text-white w-9 h-9 rounded-full font-black text-lg leading-none">☰</button>
+
+    <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
+      <a id="callBtn" href="#" class="hide bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-full font-bold text-xs md:text-sm">📞 اتصال</a>
+      <a id="locationBtn" href="#" target="_blank" rel="noopener" class="hide bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-full font-bold text-xs md:text-sm">📍 الموقع</a>
+      <span id="userEmail" class="text-xs text-gray-500 hidden lg:block max-w-[160px] truncate"></span>
+      <button type="button" id="themeBtn" onclick="toggleTheme()" class="bg-gray-100 w-9 h-9 rounded-full text-base leading-none flex items-center justify-center" title="تبديل الوضع الليلي / النهاري">🌙</button>
+      <button type="button" onclick="toggleMenu()" id="menuBtn" class="hide bg-gray-900 text-white w-9 h-9 rounded-full font-black text-base leading-none flex items-center justify-center" title="فتح القائمة">☰</button>
     </div>
   </div>
-</header>
-<div class="max-w-5xl mx-auto relative z-10">
-<div id="heroBox" class="hero mx-3 mt-3 rounded-[22px] p-6 text-white text-center md:text-right md:p-10"><h2 id="heroTitle" class="text-3xl md:text-4xl font-black leading-tight">هل تشعر بالجوع؟<br>اطلب الآن وسيصلك الطعام ساخناً</h2><p class="mt-2 text-white/80 text-sm md:text-base">برغر - شاورما - فروج - بيتزا - وكل ما تحبه</p><div class="flex gap-2 justify-center md:justify-start mt-4"><span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">🔥 طعام طازج</span><span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">💰 أسعار مناسبة</span><span class="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs">⭐ جودة مضمونة</span></div></div>
-<div class="p-3 md:p-4">
-<div id="loginScreen"><div class="bg-white/95 backdrop-blur p-6 rounded-[22px] shadow text-center max-w-md mx-auto"><div class="text-5xl mb-2">🍽️</div><h2 class="text-2xl font-black mb-4">أهلاً بك في مطعمي</h2><input id="email" type="email" placeholder="البريد الإلكتروني" class="w-full border p-3 rounded-2xl mb-2 bg-gray-50"><input id="password" type="password" placeholder="كلمة المرور" class="w-full border p-3 rounded-2xl mb-3 bg-gray-50"><button onclick="doLogin()" class="w-full btn-main text-white p-3.5 rounded-2xl font-bold">دخول</button><button onclick="doRegister()" class="w-full mt-2 bg-white border-2 border-orange-100 p-3 rounded-2xl font-bold">إنشاء حساب جديد</button><button onclick="guestLogin()" class="w-full mt-2 text-gray-500 text-sm underline">الدخول كضيف دون حساب</button><p id="authMsg" class="text-red-500 text-sm mt-2"></p></div></div>
-<div id="ownerScreen" class="hide">
-  <div class="bg-white p-4 rounded-[22px] shadow mb-4 owner-box"><h2 class="font-black text-lg mb-1">لوحة تحكم صاحب المطعم 👨‍🍳</h2><p class="text-sm text-gray-500 mb-2">رابط مطعمك للزبائن:</p><div class="flex gap-2"><input id="shopLink" readonly class="flex-1 border p-2.5 rounded-xl text-xs bg-gray-50"><button onclick="copyLink()" class="bg-green-600 text-white px-4 rounded-xl font-bold text-sm">نسخ الرابط</button></div></div>
-  <div id="tab1"><div class="bg-white p-5 rounded-[22px] shadow mb-4 owner-box"><h3 class="font-bold mb-3">➕ إضافة صنف جديد</h3><input id="pName" placeholder="اسم الصنف - مثال: برغر لحم 🍔" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><input id="pPrice" type="number" placeholder="السعر" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><label class="block w-full border-2 border-dashed border-orange-200 bg-orange-50 p-4 rounded-xl mb-2 text-center cursor-pointer"><span class="font-bold text-orange-700">📷 اختر صورة من جهازك</span><input id="pImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageSelect(event)"></label><img id="pImagePreview" class="hide w-full h-40 object-cover rounded-xl mb-2"><input id="pDesc" placeholder="وصف مختصر (اختياري)" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><select id="pAvailable" class="w-full border p-3 rounded-xl mb-3 bg-gray-50"><option value="true">متوفر ✅</option><option value="false">غير متوفر ❌</option></select><button onclick="saveProduct()" class="w-full btn-main text-white p-3.5 rounded-xl font-bold">حفظ الصنف</button><input type="hidden" id="editId"></div><h3 class="font-bold mb-2 px-1 text-white drop-shadow">أصنافك:</h3><div id="ownerProducts" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div></div>
-  <div id="tab2" class="hide"><div class="bg-white p-5 rounded-[22px] shadow owner-box"><h3 class="font-black text-lg mb-3">⚙️ إعدادات عامة</h3><label class="text-sm font-bold">اسم المطعم</label><input id="sName" placeholder="مثال: مطعم الشام" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><label class="text-sm font-bold">وصف المطعم</label><input id="sDesc" placeholder="مثال: أطيب فروج مشوي في عزاز" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><label class="text-sm font-bold">صورة المطعم / اللوغو</label><label class="block w-full border-2 border-dashed border-orange-200 bg-orange-50 p-3 rounded-xl mb-2 text-center cursor-pointer"><span class="font-bold text-orange-700">📷 اختر صورة الشعار</span><input id="sLogoFile" type="file" accept="image/*" class="hidden" onchange="handleLogoSelect(event)"></label><img id="sLogoPreview" class="hide w-20 h-20 object-cover rounded-full mb-2"><label class="text-sm font-bold">صورة خلفية الموقع</label><label class="block w-full border-2 border-dashed border-blue-200 bg-blue-50 p-3 rounded-xl mb-2 text-center cursor-pointer"><span class="font-bold text-blue-700">🖼️ اختر صورة الخلفية</span><input id="sBgFile" type="file" accept="image/*" class="hidden" onchange="handleBgSelect(event)"></label><img id="sBgPreview" class="hide w-full h-24 object-cover rounded-xl mb-2"><label class="text-sm font-bold">لون الموقع</label><div class="flex gap-2 mb-3"><button onclick="pickColor('#ea580c')" class="w-10 h-10 rounded-full bg-orange-600 border-2 border-black"></button><button onclick="pickColor('#dc2626')" class="w-10 h-10 rounded-full bg-red-600"></button><button onclick="pickColor('#16a34a')" class="w-10 h-10 rounded-full bg-green-600"></button><button onclick="pickColor('#2563eb')" class="w-10 h-10 rounded-full bg-blue-600"></button><button onclick="pickColor('#111827')" class="w-10 h-10 rounded-full bg-gray-900"></button><input id="sColor" type="color" value="#ea580c" class="w-10 h-10 rounded-full"></div><button onclick="saveSettings()" class="w-full btn-main text-white p-3.5 rounded-xl font-bold">💾 حفظ الإعدادات العامة</button></div></div>
-  <div id="tab3" class="hide"><div class="bg-white p-5 rounded-[22px] shadow owner-box"><h3 class="font-black text-lg mb-3">🍽️ إعدادات المطعم</h3><label class="text-sm font-bold">رقم التواصل / اتصل بنا</label><input id="sPhone" placeholder="مثال: 9639xxxxxxxx" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><label class="text-sm font-bold">رقم الواتساب للطلبات</label><input id="whatsappNum" placeholder="9639xxxxxxxx" class="w-full border p-3 rounded-xl mb-2 bg-gray-50"><label class="text-sm font-bold">موقع المطعم</label><input id="sLocation" readonly placeholder="اضغط على زر تحديد الموقع بالخريطة" class="w-full border p-3 rounded-xl bg-gray-50 mb-2"><div class="flex gap-2 mb-2"><button onclick="openMapPicker()" type="button" class="flex-1 bg-blue-600 text-white p-3 rounded-xl font-bold">🗺️ افتح الخريطة واختر موقعك</button><button onclick="detectLocation()" type="button" class="flex-1 bg-black text-white p-3 rounded-xl font-bold">📍 موقعي الحالي</button></div><p id="locStatus" class="text-xs text-gray-500 mb-3"></p><button onclick="saveSettings()" class="w-full btn-main text-white p-3.5 rounded-xl font-bold">💾 حفظ إعدادات المطعم</button></div></div>
-</div>
-<div id="customerScreen" class="hide"><div class="flex gap-2 mb-4 sticky top-[68px] z-10 py-2"><input id="search" oninput="renderCustomer()" placeholder="🔍 ابحث عن برغر، شاورما، فروج..." class="flex-1 border p-3 rounded-2xl bg-white shadow-sm"><select id="filterAvail" onchange="renderCustomer()" class="border p-3 rounded-2xl bg-white shadow-sm"><option value="all">الكل</option><option value="true">المتوفر فقط</option></select></div><div class="flex gap-2 mb-4 overflow-auto pb-1"><button onclick="quickFilter('')" class="whitespace-nowrap bg-black text-white px-4 py-1.5 rounded-full text-sm">الكل 🍽️</button><button onclick="quickFilter('برغر')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍔 برغر</button><button onclick="quickFilter('شاورما')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🌯 شاورما</button><button onclick="quickFilter('فروج')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍗 فروج</button><button onclick="quickFilter('بيتزا')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🍕 بيتزا</button><button onclick="quickFilter('عصير')" class="whitespace-nowrap bg-white px-4 py-1.5 rounded-full text-sm shadow">🥤 عصير</button></div><h3 class="font-black text-lg mb-3 px-1 text-white drop-shadow">قائمة اليوم 🔥</h3><div id="customerProducts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>
-</div></div>
-<footer class="fixed bottom-0 left-0 right-0 bg-black/90 backdrop-blur text-white text-center py-3 z-20 px-3">
-  <p class="text-[13px] font-bold">جميع الحقوق محفوظة © 2026 للمبرمج عمر</p>
-  <p class="text-[11px] text-white/70">Programmer Omar - المهندس عمر</p>
-  <a href="https://wa.me/963959219308?text=مرحبا%20عمر،%20بدي%20موقع%20متل%20موقع%20المطعم" target="_blank" class="inline-block mt-1.5 bg-green-600 text-white px-4 py-1.5 rounded-full text-xs font-bold">تواصل مع عمر على واتساب 📲</a>
-</footer>
-<div id="cartBar" class="hide fixed bottom-24 left-3 right-3 md:left-auto md:right-6 md:w-[380px] z-30"><button onclick="toggleCart()" class="w-full bg-black text-white p-4 rounded-2xl shadow-2xl flex justify-between items-center"><span class="font-bold">🛒 عرض السلة (<span id="cartCount">0</span>)</span><span class="font-black text-orange-400"><span id="cartTotalTop">0</span> ل.س</span></button><div id="cartDetails" class="hide bg-white rounded-2xl shadow-2xl p-4 mt-2 border"><div id="cartItems" class="max-h-48 overflow-auto text-sm"></div><div class="flex justify-between font-bold mt-3 pt-3 border-t"><span>المجموع:</span><span id="cartTotal">0</span></div><button onclick="orderWhatsApp()" class="w-full mt-3 bg-green-600 text-white p-3.5 rounded-xl font-bold">اطلب الآن عبر واتساب 📲</button><button onclick="toggleCart()" class="w-full mt-2 text-gray-500 text-sm">إخفاء السلة</button></div></div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const OWNER_EMAILS = ["ahmad@gmail.com"];
-const firebaseConfig = { apiKey: "AIzaSyASRIjsUXUY3I0aSF7DTyuFSobHDWg00oQ", authDomain: "food-e9b01.firebaseapp.com", projectId: "food-e9b01", storageBucket: "food-e9b01.firebasestorage.app", messagingSenderId: "840802197181", appId: "1:840802197181:web:3962a1ce0c84231a33a1d4" };
-const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
-let currentUser=null, allProducts=[], cart={}, shopOwnerId=new URLSearchParams(location.search).get('shop'), ownerWhatsapp="", selectedImageBase64="", selectedLogo="", selectedBg="", selectedColor="#ea580c", mapObj=null, mapMarker=null, pickedLat=null, pickedLng=null;
-function isOwner(email){ return email && OWNER_EMAILS.includes(email.toLowerCase()); }
-window.toggleMenu=()=>{ document.getElementById('sideMenu').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); }
-window.showTab=(id)=>{ ['tab1','tab2','tab3'].forEach(t=>document.getElementById(t).classList.add('hide')); document.getElementById(id).classList.remove('hide'); ['btnTab1','btnTab2','btnTab3'].forEach(b=>document.getElementById(b).classList.remove('active')); if(id==='tab1') document.getElementById('btnTab1').classList.add('active'); if(id==='tab2') document.getElementById('btnTab2').classList.add('active'); if(id==='tab3') document.getElementById('btnTab3').classList.add('active'); }
-window.openMapPicker=()=>{ document.getElementById('mapModal').classList.add('show'); setTimeout(()=>{ if(!mapObj){ mapObj=L.map('mapPicker').setView([36.586, 37.047], 13); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapObj); mapObj.on('click', (e)=>{ pickedLat=e.latlng.lat; pickedLng=e.latlng.lng; if(mapMarker) mapObj.removeLayer(mapMarker); mapMarker=L.marker([pickedLat,pickedLng]).addTo(mapObj); document.getElementById('pickedLoc').innerText=`تم اختيار: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`; }); } mapObj.invalidateSize(); }, 200); }
-window.closeMap=()=>{ document.getElementById('mapModal').classList.remove('show'); }
-window.confirmLocation=()=>{ if(!pickedLat){ alert("اكبس على الخريطة أولاً واختر موقع مطعمك"); return; } const link=`https://www.google.com/maps?q=${pickedLat},${pickedLng}`; document.getElementById('sLocation').value=link; document.getElementById('locStatus').innerText="✅ تم حفظ الموقع، لا تنسى تكبس حفظ إعدادات المطعم"; closeMap(); alert("تم اختيار موقعك ✅ هلأ كبوس حفظ إعدادات المطعم"); }
-function applySettings(s){ if(!s) return; if(s.name){ document.getElementById('shopNameTop').innerText=s.name; document.getElementById('heroTitle').innerHTML=s.name+"<br>اطلب الآن وسيصلك الطعام ساخناً"; document.title=s.name; } if(s.desc) document.getElementById('shopDescTop').innerText=s.desc; if('logo' in s){ const l=document.getElementById('shopLogo'); const em=document.getElementById('shopLogoEmoji'); if(s.logo){ l.src=s.logo; l.classList.remove('hide'); l.style.display='block'; em.classList.add('hide'); em.style.display='none'; } else { l.classList.add('hide'); l.style.display='none'; l.removeAttribute('src'); em.classList.remove('hide'); em.style.display='flex'; } } if(s.bg) document.body.style.setProperty('--bgImg', `url('${s.bg}')`); if(s.color){ selectedColor=s.color; document.documentElement.style.setProperty('--main', s.color); const c=document.getElementById('sColor'); if(c) c.value=s.color; } if(s.phone){ const b=document.getElementById('callBtn'); b.href='tel:'+s.phone; b.classList.remove('hide'); } if(s.location){ const b=document.getElementById('locationBtn'); b.href=s.location; b.classList.remove('hide'); } if(s.whatsapp) ownerWhatsapp=s.whatsapp; }
-window.pickColor=(c)=>{ selectedColor=c; document.documentElement.style.setProperty('--main', c); document.getElementById('sColor').value=c; }
-window.handleLogoSelect=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=(ev)=>{ selectedLogo=ev.target.result; const p=document.getElementById('sLogoPreview'); p.src=selectedLogo; p.classList.remove('hide'); const em=document.getElementById('shopLogoEmoji'); em.classList.add('hide'); em.style.display='none'; const l=document.getElementById('shopLogo'); l.src=selectedLogo; l.classList.remove('hide'); l.style.display='block'; }; r.readAsDataURL(f); }
-window.handleBgSelect=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=(ev)=>{ selectedBg=ev.target.result; const p=document.getElementById('sBgPreview'); p.src=selectedBg; p.classList.remove('hide'); }; r.readAsDataURL(f); }
-window.handleImageSelect=(event)=>{ const file=event.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=(e)=>{ selectedImageBase64=e.target.result; const prev=document.getElementById('pImagePreview'); prev.src=selectedImageBase64; prev.classList.remove('hide'); }; reader.readAsDataURL(file); };
-window.detectLocation=()=>{ const st=document.getElementById('locStatus'); st.innerText="جاري تحديد موقعك..."; if(!navigator.geolocation){ st.innerText="متصفحك لا يدعم تحديد الموقع"; return; } navigator.geolocation.getCurrentPosition((pos)=>{ const lat=pos.coords.latitude, lng=pos.coords.longitude; const link=`https://www.google.com/maps?q=${lat},${lng}`; document.getElementById('sLocation').value=link; st.innerText="✅ تم تحديد موقعك، كبوس حفظ إعدادات المطعم"; }, ()=>{ st.innerText="لم يتم السماح بالوصول للموقع، افتح الخريطة واختر يدوياً"; }); }
-window.saveSettings=async()=>{ const data={ name: document.getElementById('sName').value, desc: document.getElementById('sDesc').value, phone: document.getElementById('sPhone').value, location: document.getElementById('sLocation').value, whatsapp: document.getElementById('whatsappNum').value, color: document.getElementById('sColor').value, email: currentUser.email }; if(selectedLogo) data.logo=selectedLogo; if(selectedBg) data.bg=selectedBg; await setDoc(doc(db,"owners",currentUser.uid), data, {merge:true}); applySettings(data); alert("تم حفظ الإعدادات ✅"); }
-window.doLogin=async()=>{ try{ await signInWithEmailAndPassword(auth, email.value, password.value); }catch(e){ authMsg.innerText="حدث خطأ: "+e.message; } }
-window.doRegister=async()=>{ try{ await createUserWithEmailAndPassword(auth, email.value, password.value); alert("تم إنشاء الحساب بنجاح!"); }catch(e){ authMsg.innerText="حدث خطأ: "+e.message; } }
-window.guestLogin=async()=>{ await signInAnonymously(auth); }
-function canEditLogo(){ return !!currentUser && isOwner(currentUser.email) && (!shopOwnerId || shopOwnerId===currentUser.uid); }
-function refreshLogoMenu(){ const own=canEditLogo(); document.querySelectorAll('#logoMenu .owner-only').forEach(b=>b.classList.toggle('hide', !own)); const u=document.getElementById('logoMenuUser'); if(u) u.innerText=currentUser?(currentUser.email||"ضيف"):""; }
-window.closeLogoMenu=()=>{ document.getElementById('logoMenu').classList.add('hide'); }
-window.toggleLogoMenu=(e)=>{ e.stopPropagation(); if(!currentUser) return; refreshLogoMenu(); document.getElementById('logoMenu').classList.toggle('hide'); }
-document.addEventListener('click',(e)=>{ const m=document.getElementById('logoMenu'); if(m && !m.classList.contains('hide') && !e.target.closest('#logoMenu')) m.classList.add('hide'); });
-function resizeImage(dataUrl,max=256){ return new Promise(res=>{ const img=new Image(); img.onload=()=>{ const r=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*r); c.height=Math.round(img.height*r); c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL(dataUrl.startsWith('data:image/png')?'image/png':'image/jpeg',.88)); }; img.onerror=()=>res(dataUrl); img.src=dataUrl; }); }
-window.quickChangeLogo=(e)=>{ const f=e.target.files[0]; if(!f||!canEditLogo()) return; const r=new FileReader(); r.onload=async(ev)=>{ try{ const data=await resizeImage(ev.target.result); await setDoc(doc(db,"owners",currentUser.uid),{logo:data,email:currentUser.email},{merge:true}); selectedLogo=data; applySettings({logo:data}); const p=document.getElementById('sLogoPreview'); p.src=data; p.classList.remove('hide'); alert("تم تغيير الشعار ✅"); }catch(err){ alert("تعذر تغيير الشعار: "+err.message); } e.target.value=""; }; r.readAsDataURL(f); }
-window.removeLogo=async()=>{ if(!canEditLogo()) return; if(!confirm("هل تريد إزالة الشعار؟")) return; try{ await setDoc(doc(db,"owners",currentUser.uid),{logo:""},{merge:true}); selectedLogo=""; applySettings({logo:""}); const p=document.getElementById('sLogoPreview'); p.classList.add('hide'); p.removeAttribute('src'); alert("تمت إزالة الشعار ✅"); }catch(err){ alert("تعذر إزالة الشعار: "+err.message); } }
-window.logout=async()=>{ await signOut(auth); location.reload(); }
-window.toggleCart=()=>{ document.getElementById('cartDetails').classList.toggle('hide'); }
-window.quickFilter=(t)=>{ document.getElementById('search').value=t; renderCustomer(); }
-onAuthStateChanged(auth, async (user)=>{ currentUser=user; refreshLogoMenu(); if(!user) return; document.getElementById('loginScreen').classList.add('hide'); document.getElementById('menuBtn').classList.remove('hide'); document.getElementById('userEmail').innerText=user.email||"ضيف"; if(shopOwnerId){ const s=await getDoc(doc(db,"owners",shopOwnerId)); if(s.exists()) applySettings(s.data()); showCustomer(shopOwnerId); return; } if(isOwner(user.email)){ document.getElementById('heroBox').classList.add('hide'); document.getElementById('ownerScreen').classList.remove('hide'); document.getElementById('shopLink').value="https://theprogrammeromaral-shami.github.io/matam/?shop="+user.uid; await loadOwnerProducts(); const s=await getDoc(doc(db,"owners",user.uid)); if(s.exists()){ const d=s.data(); applySettings(d); document.getElementById('sName').value=d.name||""; document.getElementById('sDesc').value=d.desc||""; document.getElementById('sPhone').value=d.phone||""; document.getElementById('sLocation').value=d.location||""; document.getElementById('whatsappNum').value=d.whatsapp||""; if(d.logo){ selectedLogo=d.logo; const p=document.getElementById('sLogoPreview'); p.src=d.logo; p.classList.remove('hide'); } if(d.bg){ selectedBg=d.bg; const p=document.getElementById('sBgPreview'); p.src=d.bg; p.classList.remove('hide'); } } } else { const ownersSnap=await getDocs(collection(db,"owners")); if(!ownersSnap.empty){ const oid=ownersSnap.docs[0].id; applySettings(ownersSnap.docs[0].data()); showCustomer(oid); } else { showCustomer(user.uid); } } });
-async function loadOwnerProducts(){ const q=query(collection(db,"products"), where("ownerId","==",currentUser.uid)); const snap=await getDocs(q); allProducts=snap.docs.map(d=>({id:d.id, ...d.data()})); renderOwner(); }
-function renderOwner(){ const box=document.getElementById('ownerProducts'); box.innerHTML=allProducts.map(p=>`<div class="glass p-3 rounded-[20px] flex gap-3 food-card"><img src="${p.image||'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200'}" class="w-20 h-20 object-cover rounded-2xl"><div class="flex-1"><b>${p.name}</b> - ${p.price} <br><span class="text-xs text-gray-500">${p.desc||''}</span><br><span class="text-xs font-bold ${p.available?'text-green-600':'text-red-600'}">${p.available?'متوفر ✅':'غير متوفر ❌'}</span><br><button onclick="editProduct('${p.id}')" class="text-blue-600 text-sm font-bold">تعديل</button><button onclick="delProduct('${p.id}')" class="text-red-600 text-sm font-bold mr-2">حذف</button></div></div>`).join('')||"<p class='text-white'>لم تقم بإضافة أي صنف بعد</p>"; }
-window.copyLink=()=>{ navigator.clipboard.writeText(document.getElementById('shopLink').value); alert("تم نسخ رابط مطعمك ✅"); }
-window.saveProduct=async()=>{ const data={ ownerId:currentUser.uid, name:pName.value, price:Number(pPrice.value), image:selectedImageBase64, desc:pDesc.value, available: pAvailable.value==='true', createdAt: Date.now() }; if(!data.name||!data.price) return alert("يرجى إدخال الاسم والسعر"); const id=document.getElementById('editId').value; if(id){ if(!selectedImageBase64) delete data.image; await updateDoc(doc(db,"products",id), data); } else { await addDoc(collection(db,"products"), data); } document.getElementById('editId').value=""; pName.value=""; pPrice.value=""; pDesc.value=""; selectedImageBase64=""; document.getElementById('pImageFile').value=""; document.getElementById('pImagePreview').classList.add('hide'); await loadOwnerProducts(); }
-window.editProduct=(id)=>{ const p=allProducts.find(x=>x.id===id); document.getElementById('editId').value=id; pName.value=p.name; pPrice.value=p.price; selectedImageBase64=p.image||""; pDesc.value=p.desc||""; pAvailable.value=String(p.available); const prev=document.getElementById('pImagePreview'); if(selectedImageBase64){ prev.src=selectedImageBase64; prev.classList.remove('hide'); } window.scrollTo({top:0, behavior:'smooth'}); }
-window.delProduct=async(id)=>{ if(confirm("هل أنت متأكد من الحذف؟")){ await deleteDoc(doc(db,"products",id)); await loadOwnerProducts(); } }
-async function showCustomer(ownerId){ document.getElementById('customerScreen').classList.remove('hide'); document.getElementById('cartBar').classList.remove('hide'); if(ownerId){ const s=await getDoc(doc(db,"owners",ownerId)); if(s.exists()){ applySettings(s.data()); ownerWhatsapp=s.data().whatsapp||""; } const q=query(collection(db,"products"), where("ownerId","==",ownerId)); const snap=await getDocs(q); allProducts=snap.docs.map(d=>({id:d.id, ...d.data()})); } renderCustomer(); }
-window.renderCustomer=()=>{ const q=document.getElementById('search').value.toLowerCase(); const f=document.getElementById('filterAvail').value; const list=allProducts.filter(p=>(!q||p.name.toLowerCase().includes(q)) && (f==='all'||String(p.available)===f)); document.getElementById('customerProducts').innerHTML=list.map(p=>`<div class="bg-white rounded-[22px] shadow overflow-hidden food-card ${!p.available?'opacity-60':''}"><div class="relative"><img src="${p.image||'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600'}" class="w-full h-48 object-cover"><span class="absolute top-3 right-3 bg-white px-2.5 py-1 rounded-full text-xs font-bold shadow">${p.available?'متوفر ✅':'غير متوفر ❌'}</span><span class="absolute bottom-3 left-3 bg-black/80 text-white px-3 py-1 rounded-full text-sm font-black">${p.price} ل.س</span></div><div class="p-4"><b class="text-lg">${p.name}</b><p class="text-sm text-gray-500 mt-1 min-h-[20px]">${p.desc||'طعم لا يُقاوم، جرّبه اليوم'}</p><div class="flex justify-between items-center mt-3"><div class="flex gap-2 items-center bg-gray-100 rounded-full p-1"><button onclick="changeQty('${p.id}',-1)" class="bg-white w-8 h-8 rounded-full font-bold shadow">-</button><span id="qty-${p.id}" class="font-bold w-4 text-center">${cart[p.id]||0}</span><button onclick="changeQty('${p.id}',1)" ${!p.available?'disabled':''} class="bg-orange-600 text-white w-8 h-8 rounded-full font-bold">+</button></div><button onclick="changeQty('${p.id}',1)" class="bg-orange-600 text-white px-4 py-2 rounded-full font-bold text-sm">إضافة 🛒</button></div></div></div>`).join('')||"<p class='text-center text-white'>لا توجد أصناف في هذا المطعم بعد</p>"; renderCart(); }
-window.changeQty=(id,d)=>{ cart[id]=Math.max(0,(cart[id]||0)+d); if(cart[id]===0) delete cart[id]; const el=document.getElementById('qty-'+id); if(el) el.innerText=cart[id]||0; renderCart(); }
-function renderCart(){ let total=0, count=0, html=""; for(let id in cart){ const p=allProducts.find(x=>x.id===id); if(!p) continue; const sub=p.price*cart[id]; total+=sub; count+=cart[id]; html+=`<div class="flex justify-between py-1.5 border-b border-gray-100"><span>${p.name} × ${cart[id]}</span><span class="font-bold">${sub}</span></div>`; } document.getElementById('cartItems').innerHTML=html||"السلة فارغة"; document.getElementById('cartTotal').innerText=total; document.getElementById('cartTotalTop').innerText=total; document.getElementById('cartCount').innerText=count; }
-window.orderWhatsApp=()=>{ if(Object.keys(cart).length===0) return alert("السلة فارغة، أضف صنفاً أولاً"); if(!ownerWhatsapp) return alert("لم يقم صاحب المطعم بإضافة رقم الواتساب بعد"); let msg="🔥 طلب جديد من المطعم 🔥\n\n"; let total=0; for(let id in cart){ const p=allProducts.find(x=>x.id===id); const sub=p.price*cart[id]; total+=sub; msg+=`• ${p.name} - الكمية: ${cart[id]} - السعر: ${sub}\n`; } msg+=`\n💰 المجموع الكلي: ${total}\n\nهل يمكن تأكيد الطلب؟`; window.open(`https://wa.me/${ownerWhatsapp}?text=${encodeURIComponent(msg)}`, "_blank"); }
-if(shopOwnerId && !currentUser){ const init=async()=>{ const s=await getDoc(doc(db,"owners",shopOwnerId)); if(s.exists()) applySettings(s.data()); document.getElementById('loginScreen').classList.add('hide'); document.getElementById('customerScreen').classList.remove('hide'); document.getElementById('cartBar').classList.remove('hide'); showCustomer(shopOwnerId); }; init(); }
+</header>alt="معاينة الصنف" class="hide w-full h-44 object-cover rounded-xl mb-3">
+          <div class="flex gap-2">
+            <button type="button" onclick="saveProduct()" class="flex-1 btn-main text-white p-3.5 rounded-xl font-extrabold text-sm">💾 حفظ الصنف</button>
+            <button type="button" onclick="resetProductForm()" class="bg-gray-200 text-gray-800 px-4 rounded-xl font-bold text-sm">تفريغ</button>
+          </div>
+          <input type="hidden" id="editId">
+        </div>
+
+        <div>
+          <h3 class="font-black text-base mb-2.5 px-1 text-white drop-shadow">الأصناف الحالية في المنيو:</h3>
+          <div id="ownerProducts" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- تبويب 2: سجل الطلبات والمزامنة السحابية -->
+      <div id="tabOrders" class="hide">
+        <div class="owner-box p-5 rounded-[22px]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base">📋 سجل الطلبات (محلي وسحابي)</h3>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="syncCloudOrders()" class="text-xs font-bold text-blue-600 underline">تحديث من السحابة</button>
+              <button type="button" onclick="clearOrdersLog()" class="text-xs font-bold text-red-600 underline">مسح السجل المحلي</button>
+            </div>
+          </div>
+          <div id="ordersList" class="space-y-2.5 text-sm"></div>
+        </div>
+      </div>2">
+              <button type="button" onclick="openMapPicker()" class="flex-1 bg-blue-600 text-white p-3 rounded-xl font-bold text-xs">🗺️ تحديد على الخريطة</button>
+              <button type="button" onclick="detectLocation()" class="flex-1 bg-gray-900 text-white p-3 rounded-xl font-bold text-xs">📍 موقعي الحالي</button>
+            </div>
+            <p id="locStatus" class="text-xs text-gray-500 mt-1.5"></p>
+          </div>
+          <button type="button" onclick="saveSettings()" class="w-full btn-main text-white p-3.5 rounded-xl font-extrabold text-sm">💾 حفظ إعدادات الموقع والطلب</button>
+        </div>
+      </div>
+
+      <!-- تبويب 6: تخصيص بيانات المطور والبيع لكل عميل -->
+      <div id="tabBrand" class="hide">
+        <div class="owner-box p-5 rounded-[22px] space-y-3">
+          <h3 class="text-base mb-1">🏷️ تخصيص بيانات المطور والدعم (للتسليم والبيع)</h3>
+          <p class="text-xs text-gray-500">عدّل اسم المطور وعبارة الفوتر ورقم واتساب الدعم بسهولة عند تسليم النسخة لعميل جديد.</p>
+          <div>
+            <label class="text-xs font-bold block mb-1">اسم المطور أو العلامة التقنية</label>
+            <input id="bDevName" value="المهندس عمر" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
+          </div>
+          <div>shadow">قائمة اليوم 🔥</h2>
+        <span id="hoursInfoCustomer" class="text-xs text-white/90 bg-black/45 px-3 py-1 rounded-full hidden sm:inline-block"></span>
+      </div>
+
+      <div id="customerProducts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="skeleton-card h-72"></div>
+        <div class="skeleton-card h-72"></div>
+        <div class="skeleton-card h-72"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- شريط السلة وإتمام الطلب -->
+<div id="cartBar" class="hide fixed bottom-20 left-3 right-3 md:left-auto md:right-6 md:w-[420px] z-30">
+  <button type="button" onclick="toggleCart()" class="w-full bg-gray-950 text-white px-4 py-3.5 rounded-2xl shadow-2xl flex justify-between items-center border border-white/15">
+    <span class="font-extrabold text-sm">🛒 السلة (<span id="cartCount">0</span>)</span>
+    <span class="font-black text-orange-400 text-sm"><span id="cartTotalTop">0</span> <span class="curLabel">ل.س</span></span>
+  </button>
+
+  <div id="cartDetails" class="hide bg-white rounded-2xl shadow-2xl p-4 mt-2 border border-gray-200 max-h-[72vh] overflow-y-auto">
+    <div id="cartItems" class="text-sm space-y-2.5"></div>
+
+    <div id="fulfillmentBox" class="mt-3 pt-3 border-t border-gray-100 space-y-2">
+      <label class="block text-xs font-extrabold text-gray-700">طريقة استلام الطلب</label>
+      <select id="orderMethod" onchange="toggleMethodFields()" class="w-full border p-2.5 rounded-xl text-xs font-bold bg-gray-50">
+        <option value="pickup">🏪 استلام من المطعم (بدون توصيل)</option>
+        <option value="dinein">🍽️ طلب داخل الصالة</option>
+        <option value="delivery" id="optDelivery">🛵 توصيل إلى العنوان</option>
+      </select>
+      <input id="tableNumber" placeholder="رقم الطاولة (اختياري)" class="hide w-full border p-2.5 rounded-xl text-xs bg-gray-50">
+      <input id="deliveryAddress" placeholder="العنوان بالتفصيل للتوصيل" class="hide w-full border p-2.5 rounded-xl text-xs bg-gray-50">
+      <input id="orderNote" placeholder="ملاحظات عامة على الطلب (مثال: بدون صوص حار)" class="w-full border p-2.5 rounded-xl text-xs bg-gray-50">
+    </div>(document.getElementById("qrCaption").value || "امسح الكود لطلب وجبتك مباشرة").trim();
+  const shopName = document.getElementById("shopNameTop").innerText || "مطعمي الذكي";
+  const ownerId = currentUser ? currentUser.uid : activeOwnerId;
+  const baseUrl = location.origin + location.pathname;
+  const grid = document.getElementById("qrBulkGrid");
+  grid.innerHTML = "";
+
+  if (typeof QRCode === "undefined") {
+    grid.innerHTML = "<p class='text-xs text-red-600 col-span-full'>تعذر تحميل مكتبة توليد QR.</p>";
+    return;
+  }
+
+  for (let n = fromNum; n <= toNum; n++) {
+    const tLabel = String(n);
+    const url = ownerId
+      ? `${baseUrl}?shop=${encodeURIComponent(ownerId)}&table=${encodeURIComponent(tLabel)}`
+      : `${baseUrl}?table=${encodeURIComponent(tLabel)}`;
+
+    const card = document.createElement("div");
+    card.className = "qr-card-preview";
+    card.innerHTML = `
+      <div class="text-[11px] font-bold text-orange-700">${escapeHtml(shopName)}</div>
+      <div class="text-lg font-black mt-0.5">طاولة رقم ${escapeHtml(tLabel)}</div>
+      <div id="bulk-qr-${n}" class="flex justify-center my-2.5"></div>
+      <p class="text-xs font-bold text-gray-700">${escapeHtml(captionVal)}</p>
+      <p class="text-[10px] text-gray-400 mt-1 break-all">${escapeHtml(url)}</p>
+    `;
+    grid.appendChild(card);
+
+    new QRCode(document.getElementById(`bulk-qr-${n}`), {
+      text: url,
+      width: 145,
+      height: 145,
+      colorDark: "#111827",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }} catch (e) {
+    authMsg.innerText = "تعذر إنشاء الحساب: " + e.message;
+  }
+};
+
+window.guestLogin = async () => {
+  await signInAnonymously(auth);
+};
+
+function canEditLogo() {
+  return Boolean(currentUser && isOwner(currentUser.email) && (!activeOwnerId || activeOwnerId === currentUser.uid));
+}
+
+function refreshLogoMenu() {
+  const own = canEditLogo();
+  document.querySelectorAll("#logoMenu .owner-only").forEach((b) => b.classList.toggle("hide", !own));
+  const u = document.getElementById("logoMenuUser");
+  if (u) u.innerText = currentUser ? (currentUser.email || "ضيف") : "";
+}
+
+window.closeLogoMenu = () => {
+  document.getElementById("logoMenu").classList.add("hide");
+};
+
+window.toggleLogoMenu = (e) => {
+  e.stopPropagation();
+  if (!currentUser) return;
+  refreshLogoMenu();
+  document.getElementById("logoMenu").classList.toggle("hide");
+};
+
+document.addEventListener("click", (e) => {
+  const m = document.getElementById("logoMenu");
+  if (m && !m.classList.contains("hide") && !e.target.closest("#logoWrap")) {
+    m.classList.add("hide");
+  }
+});localStorage.setItem(`orders_seen_count_${ownerId}`, String(cloudList.length));
+      localStorage.setItem(`orders_${ownerId}`, JSON.stringify(cloudList.slice(0, 80)));
+      renderOrdersCards(cloudList);
+    } else {
+      renderOrdersLog();
+    }
+  } catch (e) {
+    renderOrdersLog();
+  }
+};
+
+window.clearOrdersLog = () => {
+  const key = `orders_${activeOwnerId || "default"}`;
+  localStorage.removeItem(key);
+  renderOrdersLog();
+};
+
+window.orderWhatsApp = async () => {
+  const items = Object.values(cart);
+  if (!items.length) return alert("السلة فارغة، يرجى إضافة صنف أولاً");
+  if (!ownerWhatsapp) return alert("لم يقم صاحب المطعم بإضافة رقم واتساب لاستقبال الطلبات");
+
+  const methodVal = document.getElementById("orderMethod").value;
+  const tableVal = document.getElementById("tableNumber").value.trim();
+  const addrVal = document.getElementById("deliveryAddress").value.trim();
+  const noteVal = document.getElementById("orderNote").value.trim();
+
+  if (methodVal === "delivery" && serviceMode !== "delivery_and_pickup") {
+    return alert("المطعم لا يوفر خدمة التوصيل حالياً، يرجى اختيار استلام من المطعم");
+  }
+  if (methodVal === "delivery" && !addrVal) {
+    return alert("يرجى إدخال العنوان بالتفصيل لخدمة التوصيل");
+  }
+
+  const methodText = methodVal === "pickup"
+    ? "استلام من المطعم (بدون توصيل)"
+    : (methodVal === "dinein" ? `طلب داخل الصالة${tableVal ? " - طاولة: " + tableVal : ""}` : `توصيل إلى العنوان: ${addrVal}`);
+
+  let total = 0;
+  let lines = [];
+  for (const item of items) {
+    const sub = item.unitPrice * item.qty;
+    total += sub;
+    const addonPart = item.addons.length ? ` [${item.addons.map((a) => a.name).join("، ")}]` : "";
+    const notePart = item.note ? ` (ملاحظة: ${item.note})` : "";
+    lines.push(`• ${item.name}${addonPart}${notePart} × ${item.qty} = ${sub} ${currencyLabel}`);
+  }
+
+  let msg = `طلب جديد
+`;
+  msg += `طريقة الطلب: ${methodText}
+
+`;
+  msg += lines.join("
+") + "
+
+";
+  if (noteVal) msg += `ملاحظات عامة: ${noteVal}
+`;
+  msg += `المجموع الكلي: ${total} ${currencyLabel}`;
+
+  const orderSummary = {
+    time: new Date().toLocaleString("ar-EG"),
+    methodLabel: methodText,
+    total,
+    itemsSummary: items.map((i) => `${i.name} ×${i.qty}`).join("، ")
+  };
+
+  saveOrderLocally(orderSummary);
+  await saveOrderToCloud(orderSummary);
+  playOrderAlertSound();
+
+  window.open(`https://wa.me/${ownerWhatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+};
+
+if (activeOwnerId && !currentUser) {
+  (async () => {
+    const s = await getDoc(doc(db, "owners", activeOwnerId));
+    if (s.exists()) applySettings(s.data());
+    document.getElementById("loginScreen").classList.add("hide");
+    document.getElementById("customerScreen").classList.remove("hide");
+    document.getElementById("cartBar").classList.remove("hide");
+    await showCustomer(activeOwnerId);
+  })();
+}
 </script>
 </body>
-</html>
+  </html>
