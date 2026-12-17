@@ -627,6 +627,14 @@ html.dark .logo-item:hover {
             <label class="text-xs font-bold block mb-1">رسالة واتساب الافتراضية للدعم</label>
             <input id="bWaMsg" value="مرحبا، أرغب بالتواصل بخصوص نظام المطاعم" class="w-full border p-3 rounded-xl bg-gray-50 text-sm">
           </div>
+          <div class="pt-3 border-t border-gray-200 space-y-2">
+            <label class="text-xs font-bold block">إضافة بريد إلكتروني كصاحب مطعم على هذا المتصفح</label>
+            <div class="flex gap-2">
+              <input id="extraOwnerEmailInput" type="email" placeholder="مثال: owner@restaurant.com" class="flex-1 border p-2.5 rounded-xl bg-gray-50 text-sm">
+              <button type="button" onclick="addOwnerEmailLocal()" class="bg-gray-900 text-white px-4 rounded-xl font-bold text-xs shrink-0">إضافة</button>
+            </div>
+            <p id="ownerEmailsListText" class="text-[11px] text-gray-500"></p>
+          </div>
           <button type="button" onclick="saveBrandConfig()" class="w-full btn-main text-white p-3.5 rounded-xl font-extrabold text-sm">💾 حفظ بيانات الدعم والتسليم</button>
         </div>
       </div>
@@ -712,7 +720,16 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, setDoc, getDoc, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const OWNER_EMAILS = ["ahmad@gmail.com"];
+const DEFAULT_OWNER_EMAILS = ["ahmad@gmail.com"];
+function getOwnerEmails() {
+  try {
+    const extra = JSON.parse(localStorage.getItem("custom_owner_emails_v1") || "[]");
+    const list = Array.isArray(extra) ? extra : [];
+    return [...DEFAULT_OWNER_EMAILS, ...list].map((e) => String(e || "").trim().toLowerCase()).filter(Boolean);
+  } catch (e) {
+    return DEFAULT_OWNER_EMAILS;
+  }
+}
 const firebaseConfig = {
   apiKey: "AIzaSyASRIjsUXUY3I0aSF7DTyuFSobHDWg00oQ",
   authDomain: "food-e9b01.firebaseapp.com",
@@ -752,7 +769,9 @@ let brandConfig = {
 };
 
 function isOwner(email) {
-  return Boolean(email && OWNER_EMAILS.includes(email.toLowerCase()));
+  if (!email) return false;
+  const clean = String(email).trim().toLowerCase();
+  return getOwnerEmails().includes(clean);
 }
 
 function escapeHtml(str) {
@@ -1319,6 +1338,7 @@ window.toggleLogoMenu = (e) => {
   e.stopPropagation();
   if (!currentUser) return;
   refreshLogoMenu();
+  renderOwnerEmailsInfo();
   document.getElementById("logoMenu").classList.toggle("hide");
 };
 
@@ -1362,9 +1382,63 @@ window.removeLogo = async () => {
   p.removeAttribute("src");
 };
 
+function resetAuthUiAndReload() {
+  try {
+    currentUser = null;
+    activeOwnerId = "";
+  } catch (e) {}
+  try {
+    const url = new URL(location.href);
+    url.searchParams.delete("shop");
+    url.searchParams.delete("table");
+    window.history.replaceState({}, "", url.pathname + url.search);
+  } catch (e) {}
+  try {
+    document.getElementById("logoMenu")?.classList.add("hide");
+    document.getElementById("sideMenu")?.classList.remove("open");
+    document.getElementById("overlay")?.classList.remove("show");
+    document.getElementById("ownerScreen")?.classList.add("hide");
+    document.getElementById("customerScreen")?.classList.add("hide");
+    document.getElementById("cartBar")?.classList.add("hide");
+    document.getElementById("menuBtn")?.classList.add("hide");
+    document.getElementById("loginScreen")?.classList.remove("hide");
+    document.getElementById("heroBox")?.classList.remove("hide");
+  } catch (e) {}
+  location.replace(location.pathname);
+}
+
+window.addOwnerEmailLocal = () => {
+  const inp = document.getElementById("extraOwnerEmailInput");
+  if (!inp) return;
+  const val = inp.value.trim().toLowerCase();
+  if (!val || !val.includes("@")) {
+    alert("يرجى إدخال بريد إلكتروني صحيح");
+    return;
+  }
+  const current = JSON.parse(localStorage.getItem("custom_owner_emails_v1") || "[]");
+  if (!current.includes(val)) {
+    current.push(val);
+    localStorage.setItem("custom_owner_emails_v1", JSON.stringify(current));
+  }
+  inp.value = "";
+  renderOwnerEmailsInfo();
+  alert("تمت إضافة البريد كصاحب مطعم. أعد تسجيل الدخول بهذا البريد لفتح لوحة الإدارة.");
+};
+
+function renderOwnerEmailsInfo() {
+  const el = document.getElementById("ownerEmailsListText");
+  if (el) {
+    el.innerText = "البريد الافتراضي: ahmad@gmail.com | المضافة محلياً: " + (getOwnerEmails().filter((e) => e !== "ahmad@gmail.com").join("، ") || "لا يوجد");
+  }
+}
+
 window.logout = async () => {
-  await signOut(auth);
-  location.reload();
+  try {
+    await signOut(auth);
+  } catch (e) {
+    console.warn("signOut error:", e);
+  }
+  resetAuthUiAndReload();
 };
 
 window.toggleCart = () => {
