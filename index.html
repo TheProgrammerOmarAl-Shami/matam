@@ -1863,18 +1863,12 @@ window.orderWhatsApp = async () => {
     lines.push(`• ${item.name}${addonPart}${notePart} × ${item.qty} = ${sub} ${currencyLabel}`);
   }
 
-  let msg = "طلب جديد
-";
-  msg += `طريقة الطلب: ${methodText}
-
-`;
-  msg += lines.join("
-") + "
-
-";
-  if (noteVal) msg += `ملاحظات عامة: ${noteVal}
-`;
-  msg += `المجموع الكلي: ${total} ${currencyLabel}`;
+  const nl = String.fromCharCode(10);
+  let msg = "طلب جديد" + nl;
+  msg += "طريقة الطلب: " + methodText + nl + nl;
+  msg += lines.join(nl) + nl + nl;
+  if (noteVal) msg += "ملاحظات عامة: " + noteVal + nl;
+  msg += "المجموع الكلي: " + total + " " + currencyLabel;
 
   const orderSummary = {
     time: new Date().toLocaleString("ar-EG"),
